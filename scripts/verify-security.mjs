@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Automated supply-chain, CSP, outbound-link allowlist, and syntax verification
- * for Account Hardening Playbook. Runs with zero third-party dependencies.
+ * Automated supply-chain, CSP, outbound-link allowlist, syntax, and forensic-engine
+ * unit test suite for Account Hardening Playbook. Zero third-party dependencies.
  */
 
 import fs from 'node:fs';
@@ -46,7 +46,7 @@ for (const rx of forbiddenAssetPatterns) {
   }
 }
 
-// 3. Verify every outbound href in index.html points only to allowlisted official HTTPS hosts
+// 3. Verify every clickable outbound link points only to allowlisted official HTTPS hosts
 const urlMatches = [...html.matchAll(/url:\s*'([^']+)'|href="(https?:\/\/[^"]+)"/g)];
 for (const m of urlMatches) {
   const rawUrl = m[1] || m[2];
@@ -66,15 +66,57 @@ for (const m of urlMatches) {
   }
 }
 
-// 4. Verify inline <script> syntax parses cleanly
+// 4. Verify inline <script> syntax AND run unit tests on the URL & OAuth forensic analyzer
 const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 if (scriptMatches.length !== 1) {
   errors.push(`Expected exactly 1 inline <script> block, found ${scriptMatches.length}`);
 } else {
+  const code = scriptMatches[0][1];
   try {
-    new vm.Script(scriptMatches[0][1], { filename: 'index.html:inline-script' });
+    new vm.Script(code, { filename: 'index.html:inline-script' });
+
+    // Extract pure analyzer functions into an isolated VM sandbox for unit testing
+    const startIdx = code.indexOf('const SHORTENER_HOSTS = new Set');
+    const endIdx = code.indexOf('// DATA: CARRIERS');
+    if (startIdx === -1 || endIdx === -1) {
+      errors.push('Could not locate pure URL analyzer section for unit testing');
+    } else {
+      const pureSnippet = code.slice(startIdx, endIdx) + '\n;({ analyzeSuspiciousUrl, getRegistrableDomain, SAMPLE_URLS });';
+      const sandbox = { URL, Set, RegExp, String, Object };
+      const { analyzeSuspiciousUrl, SAMPLE_URLS } = vm.runInNewContext(pureSnippet, sandbox);
+
+      const tSub = analyzeSuspiciousUrl(SAMPLE_URLS.subdomain);
+      if (tSub.verdict !== 'danger' || tSub.rootDomain !== 'analytics-partner-verify.example') {
+        errors.push(`Unit test failed (subdomain spoof): got verdict=${tSub.verdict}, root=${tSub.rootDomain}`);
+      }
+
+      const tUser = analyzeSuspiciousUrl(SAMPLE_URLS.userinfo);
+      if (tUser.verdict !== 'danger' || tUser.host !== 'media-sponsor-login.example') {
+        errors.push(`Unit test failed (@ userinfo spoof): got verdict=${tUser.verdict}, host=${tUser.host}`);
+      }
+
+      const tHomo = analyzeSuspiciousUrl(SAMPLE_URLS.homograph);
+      if (tHomo.verdict !== 'danger') {
+        errors.push(`Unit test failed (homograph/punycode): got verdict=${tHomo.verdict}`);
+      }
+
+      const tOauth = analyzeSuspiciousUrl(SAMPLE_URLS.oauth);
+      if (tOauth.verdict !== 'danger' || !tOauth.oauth || tOauth.oauth.accessType !== 'offline' || tOauth.oauth.scopes.length !== 3) {
+        errors.push(`Unit test failed (OAuth scope decoder): got verdict=${tOauth.verdict}`);
+      }
+
+      const tJs = analyzeSuspiciousUrl('javascript:alert(1)');
+      if (tJs.verdict !== 'danger') {
+        errors.push(`Unit test failed (javascript: URI): got verdict=${tJs.verdict}`);
+      }
+
+      const tLegit = analyzeSuspiciousUrl('https://myaccount.google.com/security');
+      if (tLegit.verdict !== 'ok' || tLegit.rootDomain !== 'google.com') {
+        errors.push(`Unit test failed (clean Google URL): got verdict=${tLegit.verdict}, root=${tLegit.rootDomain}`);
+      }
+    }
   } catch (err) {
-    errors.push(`JavaScript syntax error in index.html: ${err.message}`);
+    errors.push(`JavaScript syntax or unit test error in index.html: ${err.message}`);
   }
 }
 
@@ -104,4 +146,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`Security verification PASSED (${urlMatches.length} outbound links verified against allowlist, 16 steps synced, strict CSP intact, zero external assets).`);
+console.log(`Security verification PASSED (${urlMatches.length} outbound links allowlisted, 6 URL/OAuth forensic unit tests passed, 16 steps synced, strict CSP intact, zero external assets).`);

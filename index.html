@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="description" content="Independent interactive security playbook, lockout-loop auditor, and safe phishing simulator for hardening a Google Account against real-time phishing proxies, remote Android wipe lockouts, carrier SIM swaps, and SSO takeovers." />
+  <meta name="description" content="Independent offline security playbook, live blast-radius topology auditor, URL and OAuth scope inspector, hardware key tester, and phishing drill for protecting a Google Account." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23102033'/%3E%3Cpath d='M16 5l9 3.5V16c0 5.5-3.8 9.7-9 11.5C10.8 25.7 7 21.5 7 16V8.5L16 5z' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.2 16.2l2.6 2.6 5.2-5.4' fill='none' stroke='%2334c385' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <title>Account Hardening Playbook — Anti-Phishing &amp; Anti-Lockout System</title>
   <style>
     :root {
@@ -67,17 +68,9 @@
       --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -97,19 +90,9 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    a {
-      color: var(--accent);
-    }
-
-    button, input, select {
-      font: inherit;
-      color: inherit;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
+    a { color: var(--accent); }
+    button, input, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     .shell {
       max-width: 1240px;
@@ -165,7 +148,7 @@
       margin: 6px 0 0;
       color: var(--ink-secondary);
       font-size: 0.94rem;
-      max-width: 62ch;
+      max-width: 64ch;
     }
 
     .topbar-actions {
@@ -194,40 +177,31 @@
       line-height: 1.2;
     }
 
-    .btn:hover {
-      background: var(--surface-subtle);
-      border-color: var(--ink-muted);
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.81rem;
-    }
+    .btn:hover { background: var(--surface-subtle); border-color: var(--ink-muted); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 0.81rem; }
 
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
     }
+    [data-theme="dark"] .btn-primary { color: #0a1220; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
-    [data-theme="dark"] .btn-primary {
-      color: #0a1220;
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
     }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
+    [data-theme="dark"] .btn-ok { color: #081711; }
 
     .btn-danger-outline {
       color: var(--danger);
       border-color: var(--danger-border);
       background: var(--danger-soft);
     }
-
-    .btn-danger-outline:hover {
-      border-color: var(--danger);
-    }
+    .btn-danger-outline:hover { border-color: var(--danger); }
 
     .btn-subtle {
       border-color: transparent;
@@ -235,16 +209,8 @@
       color: var(--ink-secondary);
       padding: 6px 10px;
     }
-
-    .btn-subtle:hover {
-      background: var(--surface-subtle);
-      color: var(--ink);
-      border-color: transparent;
-    }
-
-    .btn-icon {
-      padding: 8px 10px;
-    }
+    .btn-subtle:hover { background: var(--surface-subtle); color: var(--ink); border-color: transparent; }
+    .btn-icon { padding: 8px 10px; }
 
     /* Signature Hero: 4-Link Attack Chain */
     .chain-panel {
@@ -265,18 +231,8 @@
       margin-bottom: 14px;
     }
 
-    .chain-header h2 {
-      margin: 0;
-      font-size: 1.03rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .chain-header p {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--ink-muted);
-    }
+    .chain-header h2 { margin: 0; font-size: 1.03rem; font-weight: 700; letter-spacing: -0.01em; }
+    .chain-header p { margin: 0; font-size: 0.86rem; color: var(--ink-muted); }
 
     .chain-grid {
       display: grid;
@@ -298,12 +254,7 @@
       transition: border-color 0.16s ease, background-color 0.16s ease;
       position: relative;
     }
-
-    .chain-node:hover {
-      border-color: var(--accent);
-      background: var(--surface-hover);
-    }
-
+    .chain-node:hover { border-color: var(--accent); background: var(--surface-hover); }
     .chain-node[data-status="exposed"] { border-top: 3px solid var(--danger); }
     .chain-node[data-status="partial"] { border-top: 3px solid var(--warn); }
     .chain-node[data-status="blocked"] {
@@ -326,92 +277,26 @@
         transform: translateY(-50%) rotate(45deg);
         pointer-events: none;
       }
-      .chain-node[data-status="blocked"]:not(:last-child)::after {
-        border-color: var(--ok);
-      }
+      .chain-node[data-status="blocked"]:not(:last-child)::after { border-color: var(--ok); }
     }
 
-    .chain-node-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .chain-stage-num {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--ink-muted);
-    }
-
-    .chain-status-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      line-height: 1.3;
-    }
-
-    .chain-status-pill.exposed {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid var(--danger-border);
-    }
-
-    .chain-status-pill.partial {
-      background: var(--warn-soft);
-      color: var(--warn);
-      border: 1px solid var(--warn-border);
-    }
-
-    .chain-status-pill.blocked {
-      background: var(--surface);
-      color: var(--ok);
-      border: 1px solid var(--ok-border);
-    }
-
-    .chain-node-title {
-      font-size: 0.93rem;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.28;
-    }
-
-    .chain-node-desc {
-      font-size: 0.81rem;
-      color: var(--ink-secondary);
-      line-height: 1.4;
-      flex: 1;
-    }
-
+    .chain-node-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .chain-stage-num { font-size: 0.78rem; font-weight: 700; color: var(--ink-muted); }
+    .chain-status-pill { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; line-height: 1.3; }
+    .chain-status-pill.exposed { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .chain-status-pill.partial { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .chain-status-pill.blocked { background: var(--surface); color: var(--ok); border: 1px solid var(--ok-border); }
+    .chain-node-title { font-size: 0.93rem; font-weight: 700; color: var(--ink); line-height: 1.28; }
+    .chain-node-desc { font-size: 0.81rem; color: var(--ink-secondary); line-height: 1.4; flex: 1; }
     .chain-node-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 7px;
-      border-top: 1px solid var(--border);
-      font-size: 0.78rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink-muted);
-      font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 7px; border-top: 1px solid var(--border);
+      font-size: 0.78rem; font-variant-numeric: tabular-nums; color: var(--ink-muted); font-weight: 600;
     }
+    .chain-meter { height: 5px; width: 100%; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .chain-meter-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease, background-color 0.25s ease; }
 
-    .chain-meter {
-      height: 5px;
-      width: 100%;
-      background: var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .chain-meter-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.25s ease, background-color 0.25s ease;
-    }
-
-    /* Primary Workspace Navigation Tabs */
+    /* Workspace Navigation Tabs */
     .view-nav {
       margin-top: 22px;
       display: flex;
@@ -424,24 +309,18 @@
     .view-tab {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 15px;
+      gap: 7px;
+      padding: 8px 13px;
       border-radius: var(--radius-md);
       border: 1px solid transparent;
       background: transparent;
       color: var(--ink-secondary);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 650;
       cursor: pointer;
       transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-
-    .view-tab:hover {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--border);
-    }
-
+    .view-tab:hover { background: var(--surface); color: var(--ink); border-color: var(--border); }
     .view-tab[aria-selected="true"] {
       background: var(--surface);
       border-color: var(--accent);
@@ -450,7 +329,7 @@
     }
 
     .view-tab-count {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       padding: 1px 7px;
@@ -458,28 +337,13 @@
       background: var(--surface-subtle);
       color: var(--ink-secondary);
     }
+    .view-tab[aria-selected="true"] .view-tab-count { background: var(--accent-soft); color: var(--accent); }
+    .view-tab-count.count-ok { background: var(--ok-soft); color: var(--ok); }
+    .view-tab-count.count-danger { background: var(--danger-soft); color: var(--danger); }
 
-    .view-tab[aria-selected="true"] .view-tab-count {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
+    .view-panel { margin-top: 22px; }
 
-    .view-tab-count.count-ok {
-      background: var(--ok-soft);
-      color: var(--ok);
-    }
-
-    .view-tab-count.count-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    /* Views */
-    .view-panel {
-      margin-top: 22px;
-    }
-
-    /* Two-column Checklist Workspace */
+    /* Checklist Two-Column Layout */
     .workspace {
       display: grid;
       grid-template-columns: 320px minmax(0, 1fr);
@@ -487,14 +351,7 @@
       align-items: start;
     }
 
-    .rail {
-      position: sticky;
-      top: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
+    .rail { position: sticky; top: 18px; display: flex; flex-direction: column; gap: 16px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -502,668 +359,183 @@
       padding: 18px;
       box-shadow: var(--shadow-sm);
     }
+    .card-title { margin: 0 0 12px; font-size: 0.93rem; font-weight: 700; color: var(--ink); }
 
-    .card-title {
-      margin: 0 0 12px;
-      font-size: 0.93rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
+    .posture-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .posture-label { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.015em; }
+    .posture-score { font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
+    .progress-track { margin-top: 10px; height: 9px; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.28s ease, background-color 0.28s ease; }
+    .posture-meta { margin-top: 8px; font-size: 0.81rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+    .posture-hint { margin: 8px 0 0; font-size: 0.83rem; color: var(--ink-secondary); line-height: 1.45; }
 
-    /* Posture Card */
-    .posture-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .posture-label {
-      font-size: 1.12rem;
-      font-weight: 750;
-      letter-spacing: -0.015em;
-    }
-
-    .posture-score {
-      font-size: 0.9rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink-secondary);
-    }
-
-    .progress-track {
-      margin-top: 10px;
-      height: 9px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      transition: width 0.28s ease, background-color 0.28s ease;
-    }
-
-    .posture-hint {
-      margin: 10px 0 0;
-      font-size: 0.83rem;
-      color: var(--ink-secondary);
-      line-height: 1.45;
-    }
-
-    /* Customizer Controls */
-    .control-group {
-      margin-bottom: 16px;
-    }
-
-    .control-group:last-child {
-      margin-bottom: 0;
-    }
-
-    .control-label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 8px;
-    }
-
-    .seg-control {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
+    /* Customizer */
+    .control-group { margin-bottom: 16px; }
+    .control-group:last-child { margin-bottom: 0; }
+    .control-label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+    .seg-control { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .seg-btn {
-      padding: 8px 9px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.81rem;
-      font-weight: 650;
-      color: var(--ink-secondary);
-      cursor: pointer;
-      text-align: center;
-      line-height: 1.25;
+      padding: 8px 9px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.81rem; font-weight: 650; color: var(--ink-secondary);
+      cursor: pointer; text-align: center; line-height: 1.25;
     }
+    .seg-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .seg-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
-    .seg-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--ink);
-    }
-
-    .seg-btn[aria-pressed="true"] {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .mode-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .mode-stack { display: flex; flex-direction: column; gap: 8px; }
     .mode-option {
-      text-align: left;
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      cursor: pointer;
-      transition: border-color 0.14s ease, background-color 0.14s ease;
+      text-align: left; width: 100%; padding: 10px 12px; border-radius: var(--radius-md);
+      border: 1px solid var(--border); background: var(--surface); cursor: pointer;
     }
+    .mode-option:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+    .mode-option[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .mode-option-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85rem; font-weight: 700; }
+    .mode-option-tag { font-size: 0.72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--ink-secondary); }
+    .mode-option[aria-pressed="true"] .mode-option-tag { border-color: var(--accent-border); color: var(--accent); }
+    .mode-option p { margin: 4px 0 0; font-size: 0.78rem; color: var(--ink-secondary); line-height: 1.38; }
 
-    .mode-option:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-hover);
-    }
-
-    .mode-option[aria-pressed="true"] {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .mode-option-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .mode-option-tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--ink-secondary);
-    }
-
-    .mode-option[aria-pressed="true"] .mode-option-tag {
-      border-color: var(--accent-border);
-      color: var(--accent);
-    }
-
-    .mode-option p {
-      margin: 4px 0 0;
-      font-size: 0.78rem;
-      color: var(--ink-secondary);
-      line-height: 1.38;
-    }
-
-    .carrier-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .carrier-grid { display: flex; flex-wrap: wrap; gap: 6px; }
     .carrier-pill {
-      padding: 6px 9px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.81rem;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      cursor: pointer;
+      padding: 6px 9px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.81rem; font-weight: 600; color: var(--ink-secondary); cursor: pointer;
     }
+    .carrier-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+    .carrier-pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    [data-theme="dark"] .carrier-pill[aria-pressed="true"] { color: #0a1220; }
 
-    .carrier-pill:hover {
-      border-color: var(--border-strong);
-      color: var(--ink);
-    }
-
-    .carrier-pill[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    [data-theme="dark"] .carrier-pill[aria-pressed="true"] {
-      color: #0a1220;
-    }
-
-    .switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .switch-copy strong {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .switch-copy span {
-      display: block;
-      font-size: 0.77rem;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
-
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .switch-copy strong { display: block; font-size: 0.84rem; font-weight: 700; }
+    .switch-copy span { display: block; font-size: 0.77rem; color: var(--ink-muted); margin-top: 2px; }
     .switch {
-      position: relative;
-      width: 44px;
-      height: 24px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-subtle);
-      cursor: pointer;
-      flex-shrink: 0;
-      padding: 0;
-      transition: background-color 0.16s ease, border-color 0.16s ease;
+      position: relative; width: 44px; height: 24px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      cursor: pointer; flex-shrink: 0; padding: 0; transition: background-color 0.16s ease, border-color 0.16s ease;
     }
-
-    .switch[aria-checked="true"] {
-      background: var(--ok);
-      border-color: var(--ok);
-    }
-
+    .switch[aria-checked="true"] { background: var(--ok); border-color: var(--ok); }
     .switch-knob {
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-      transition: transform 0.16s ease;
+      position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+      background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 0.16s ease;
     }
+    .switch[aria-checked="true"] .switch-knob { transform: translateX(20px); }
 
-    .switch[aria-checked="true"] .switch-knob {
-      transform: translateX(20px);
-    }
-
-    /* Tools & Local Storage Card */
-    .tool-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .tool-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tool-row .btn {
-      flex: 1 1 0;
-      font-size: 0.8rem;
-      padding: 7px 9px;
-    }
-
-    .local-note {
-      margin: 0;
-      font-size: 0.8rem;
-      color: var(--ink-secondary);
-      line-height: 1.48;
-    }
-
-    .local-note code {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      background: var(--surface-subtle);
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-
-    .inline-status {
-      margin-top: 8px;
-      font-size: 0.79rem;
-      font-weight: 600;
-      min-height: 1.15em;
-    }
-
+    .tool-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .tool-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tool-row .btn { flex: 1 1 0; font-size: 0.8rem; padding: 7px 9px; }
+    .local-note { margin: 0; font-size: 0.8rem; color: var(--ink-secondary); line-height: 1.48; }
+    .local-note code { font-family: var(--font-mono); font-size: 0.76rem; background: var(--surface-subtle); padding: 1px 5px; border-radius: 4px; }
+    .inline-status { margin-top: 8px; font-size: 0.79rem; font-weight: 600; min-height: 1.15em; }
     .inline-status.ok { color: var(--ok); }
     .inline-status.err { color: var(--danger); }
 
     /* Main Checklist Column */
-    .main-col {
-      min-width: 0;
-    }
-
+    .main-col { min-width: 0; }
     .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      margin-bottom: 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 12px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 20px;
     }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
+    .filter-group { display: flex; flex-wrap: wrap; gap: 4px; }
     .filter-tab {
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      background: transparent;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      cursor: pointer;
+      padding: 6px 11px; border-radius: var(--radius-sm); border: 1px solid transparent;
+      background: transparent; font-size: 0.83rem; font-weight: 600; color: var(--ink-secondary); cursor: pointer;
     }
+    .filter-tab:hover { background: var(--surface-subtle); color: var(--ink); }
+    .filter-tab[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .toolbar-right { display: flex; align-items: center; gap: 4px; }
 
-    .filter-tab:hover {
-      background: var(--surface-subtle);
-      color: var(--ink);
-    }
-
-    .filter-tab[aria-pressed="true"] {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
-    }
-
-    .toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    /* Phase Sections */
-    .phase-section {
-      margin-bottom: 28px;
-      scroll-margin-top: 18px;
-    }
-
+    .phase-section { margin-bottom: 28px; scroll-margin-top: 18px; }
     .phase-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px 16px;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 2px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 8px 16px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px solid var(--border);
     }
-
-    .phase-head h2 {
-      margin: 0;
-      font-size: 1.13rem;
-      font-weight: 750;
-      letter-spacing: -0.015em;
-    }
-
-    .phase-head p {
-      margin: 3px 0 0;
-      font-size: 0.87rem;
-      color: var(--ink-secondary);
-      max-width: 65ch;
-    }
-
+    .phase-head h2 { margin: 0; font-size: 1.13rem; font-weight: 750; letter-spacing: -0.015em; }
+    .phase-head p { margin: 3px 0 0; font-size: 0.87rem; color: var(--ink-secondary); max-width: 65ch; }
     .phase-count {
-      font-size: 0.8rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink-secondary);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 3px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
+      font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-secondary);
+      background: var(--surface); border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; white-space: nowrap;
     }
 
-    .step-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .step-list { display: flex; flex-direction: column; gap: 10px; }
     .step-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.14s ease, background-color 0.14s ease;
-      scroll-margin-top: 22px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm); scroll-margin-top: 22px;
     }
+    .step-card.is-done { border-color: var(--ok-border); }
+    .step-card.is-android-focus:not(.is-done) { border-color: var(--warn-border); border-left: 4px solid var(--warn); }
+    .step-card.is-workspace-extra:not(.is-done) { border-color: var(--accent-border); border-left: 4px solid var(--accent); }
 
-    .step-card.is-done {
-      border-color: var(--ok-border);
-    }
-
-    .step-card.is-android-focus:not(.is-done) {
-      border-color: var(--warn-border);
-      border-left: 4px solid var(--warn);
-    }
-
-    .step-card.is-workspace-extra:not(.is-done) {
-      border-color: var(--accent-border);
-      border-left: 4px solid var(--accent);
-    }
-
-    .step-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 14px 16px;
-    }
-
+    .step-row { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; }
     .step-check {
-      width: 26px;
-      height: 26px;
-      margin-top: 2px;
-      border-radius: 7px;
-      border: 2px solid var(--border-strong);
-      background: var(--surface);
-      color: transparent;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      cursor: pointer;
+      width: 26px; height: 26px; margin-top: 2px; border-radius: 7px; border: 2px solid var(--border-strong);
+      background: var(--surface); color: transparent; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; cursor: pointer;
     }
-
-    .step-check:hover {
-      border-color: var(--accent);
-    }
-
-    .step-check[aria-checked="true"] {
-      background: var(--ok);
-      border-color: var(--ok);
-      color: #ffffff;
-    }
-
-    .step-main {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .step-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-      margin-bottom: 4px;
-    }
-
-    .step-num {
-      font-size: 0.78rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink-muted);
-    }
+    .step-check:hover { border-color: var(--accent); }
+    .step-check[aria-checked="true"] { background: var(--ok); border-color: var(--ok); color: #ffffff; }
+    .step-main { flex: 1; min-width: 0; }
+    .step-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 4px; }
+    .step-num { font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+    .step-time { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--ink-muted); font-weight: 600; }
 
     .badge {
-      font-size: 0.73rem;
-      font-weight: 700;
-      padding: 1px 8px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      line-height: 1.35;
+      font-size: 0.73rem; font-weight: 700; padding: 1px 8px; border-radius: 999px;
+      border: 1px solid transparent; line-height: 1.35;
     }
-
     .badge-critical { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
     .badge-high { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
     .badge-recommended { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
     .badge-note { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
 
-    .step-title {
-      margin: 0;
-      font-size: 0.99rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--ink);
-    }
-
-    .step-card.is-done .step-title {
-      color: var(--ink-muted);
-      text-decoration: line-through;
-      text-decoration-color: var(--ok);
-    }
-
-    .step-summary {
-      margin: 4px 0 0;
-      font-size: 0.89rem;
-      color: var(--ink-secondary);
-      max-width: 68ch;
-    }
-
-    .step-actions {
-      margin-top: 9px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
+    .step-title { margin: 0; font-size: 0.99rem; font-weight: 700; line-height: 1.35; color: var(--ink); }
+    .step-card.is-done .step-title { color: var(--ink-muted); text-decoration: line-through; text-decoration-color: var(--ok); }
+    .step-summary { margin: 4px 0 0; font-size: 0.89rem; color: var(--ink-secondary); max-width: 68ch; }
+    .step-actions { margin-top: 9px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .step-expand-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: none;
-      background: transparent;
-      padding: 4px 0;
-      color: var(--accent);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent;
+      padding: 4px 0; color: var(--accent); font-size: 0.84rem; font-weight: 600; cursor: pointer;
     }
+    .step-expand-btn:hover { color: var(--accent-hover); text-decoration: underline; }
+    .step-expand-btn svg { transition: transform 0.16s ease; }
+    .step-expand-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
 
-    .step-expand-btn:hover {
-      color: var(--accent-hover);
-      text-decoration: underline;
-    }
-
-    .step-expand-btn svg {
-      transition: transform 0.16s ease;
-    }
-
-    .step-expand-btn[aria-expanded="true"] svg {
-      transform: rotate(180deg);
-    }
-
-    /* Step Drawer */
     .step-drawer {
-      border-top: 1px solid var(--border);
-      background: var(--surface-subtle);
-      padding: 15px 18px 18px 56px;
-      border-radius: 0 0 var(--radius-md) var(--radius-md);
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
+      border-top: 1px solid var(--border); background: var(--surface-subtle);
+      padding: 15px 18px 18px 56px; border-radius: 0 0 var(--radius-md) var(--radius-md);
+      display: flex; flex-direction: column; gap: 13px;
     }
+    .path-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 12px; }
+    .path-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-muted); margin-bottom: 3px; }
+    .path-box code { font-family: var(--font-mono); font-size: 0.81rem; color: var(--ink); overflow-wrap: anywhere; }
 
-    .path-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-    }
-
-    .path-label {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--ink-muted);
-      margin-bottom: 3px;
-    }
-
-    .path-box code {
-      font-family: var(--font-mono);
-      font-size: 0.81rem;
-      color: var(--ink);
-      overflow-wrap: anywhere;
-    }
-
-    /* Embedded Helper Widgets inside Step 1 and Step 9 */
+    /* Embedded Helpers (Key Matcher, Live WebAuthn Key Tester, Carrier Script) */
     .helper-box {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 13px 14px;
-      max-width: 72ch;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 13px 14px; max-width: 72ch;
     }
-
-    .helper-title {
-      font-size: 0.84rem;
-      font-weight: 700;
-      margin: 0 0 8px;
-      color: var(--ink);
-    }
-
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
+    .helper-title { font-size: 0.85rem; font-weight: 700; margin: 0 0 8px; color: var(--ink); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip-toggle {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-subtle);
-      font-size: 0.79rem;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      cursor: pointer;
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--surface-subtle); font-size: 0.79rem; font-weight: 600; color: var(--ink-secondary); cursor: pointer;
     }
-
-    .chip-toggle[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
+    .chip-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    [data-theme="dark"] .chip-toggle[aria-pressed="true"] { color: #0a1220; }
+    .helper-result { font-size: 0.84rem; color: var(--ink-secondary); line-height: 1.48; margin: 0; }
+    .key-tester-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .key-test-log {
+      margin-top: 8px; padding: 9px 11px; border-radius: var(--radius-sm);
+      font-size: 0.82rem; line-height: 1.45; border: 1px solid var(--border); background: var(--surface-subtle);
     }
-
-    [data-theme="dark"] .chip-toggle[aria-pressed="true"] {
-      color: #0a1220;
-    }
-
-    .helper-result {
-      font-size: 0.84rem;
-      color: var(--ink-secondary);
-      line-height: 1.48;
-      margin: 0;
-    }
-
-    .webauthn-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 9px;
-      font-size: 0.78rem;
-      font-weight: 650;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .webauthn-pill.supported {
-      background: var(--ok-soft);
-      color: var(--ok);
-      border: 1px solid var(--ok-border);
-    }
-
-    .webauthn-pill.unsupported {
-      background: var(--warn-soft);
-      color: var(--warn);
-      border: 1px solid var(--warn-border);
-    }
+    .key-test-log.ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ink); }
+    .key-test-log.warn { background: var(--warn-soft); border-color: var(--warn-border); color: var(--ink); }
+    .key-test-log.err { background: var(--danger-soft); border-color: var(--danger-border); color: var(--ink); }
 
     .script-box {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 0.83rem;
-      color: var(--ink);
-      line-height: 1.48;
-      margin: 0 0 10px;
+      background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 10px 12px; font-size: 0.83rem; color: var(--ink); line-height: 1.48; margin: 0 0 10px;
     }
 
-    .callout {
-      border-radius: var(--radius-sm);
-      padding: 11px 13px;
-      font-size: 0.85rem;
-      line-height: 1.5;
-      border: 1px solid transparent;
-      max-width: 72ch;
-    }
-
+    .callout { border-radius: var(--radius-sm); padding: 11px 13px; font-size: 0.85rem; line-height: 1.5; border: 1px solid transparent; max-width: 72ch; }
     .callout-warn { background: var(--warn-soft); border-color: var(--warn-border); color: var(--ink); }
     .callout-warn strong { color: var(--warn); }
     .callout-blocks { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ink); }
@@ -1171,845 +543,464 @@
     .callout-danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--ink); }
     .callout-danger strong { color: var(--danger); }
 
-    .step-bullets {
-      margin: 0;
-      padding-left: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      font-size: 0.89rem;
-      color: var(--ink);
-      max-width: 68ch;
-    }
+    .step-bullets { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; font-size: 0.89rem; color: var(--ink); max-width: 68ch; }
+    .step-bullets code { font-family: var(--font-mono); font-size: 0.82rem; background: var(--surface); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
 
-    .step-bullets code {
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 1px 5px;
-      border-radius: 4px;
-      overflow-wrap: anywhere;
-    }
-
-    .link-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .link-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .ext-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--accent-border);
-      background: var(--surface);
-      color: var(--accent);
-      font-size: 0.83rem;
-      font-weight: 600;
-      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-border); background: var(--surface); color: var(--accent);
+      font-size: 0.83rem; font-weight: 600; text-decoration: none;
     }
+    .ext-link:hover { background: var(--accent-soft); }
+    .ext-link-host { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-muted); font-weight: 500; }
 
-    .ext-link:hover {
-      background: var(--accent-soft);
-    }
-
-    .ext-link-host {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--ink-muted);
-      font-weight: 500;
-    }
-
-    .note-field label {
-      display: block;
-      font-size: 0.79rem;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      margin-bottom: 5px;
-    }
-
+    .note-field label { display: block; font-size: 0.79rem; font-weight: 600; color: var(--ink-secondary); margin-bottom: 5px; }
     .note-field input {
-      width: 100%;
-      max-width: 66ch;
-      padding: 8px 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.85rem;
+      width: 100%; max-width: 66ch; padding: 8px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 0.85rem;
     }
+    .note-field input::placeholder { color: var(--ink-muted); }
 
-    .note-field input::placeholder {
-      color: var(--ink-muted);
-    }
-
-    .empty-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 32px 24px;
-      text-align: center;
-    }
-
+    .empty-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px 24px; text-align: center; }
     .empty-box h3 { margin: 0 0 6px; font-size: 1.04rem; }
     .empty-box p { margin: 0 0 14px; color: var(--ink-secondary); font-size: 0.89rem; }
 
     /* ===================================================================== */
-    /* VIEW 2: LOCKOUT & DEPENDENCY LOOP AUDITOR                             */
+    /* VIEW 2: LOCKOUT AUDITOR + LIVE SVG BLAST-RADIUS TOPOLOGY MAP          */
     /* ===================================================================== */
+    .section-intro { margin: 0 0 18px; max-width: 74ch; }
+    .section-intro h2 { margin: 0 0 5px; font-size: 1.24rem; font-weight: 750; letter-spacing: -0.015em; }
+    .section-intro p { margin: 0; color: var(--ink-secondary); font-size: 0.91rem; }
+
+    .topo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      margin-bottom: 14px;
+    }
+
+    .topo-bar h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+
+    .topo-sim-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .topo-svg-wrap {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    .topo-svg {
+      display: block;
+      width: 100%;
+      min-width: 620px;
+      height: auto;
+      max-height: 315px;
+    }
+
+    .topo-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+    }
+
     .auditor-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       gap: 24px;
       align-items: start;
     }
 
-    .auditor-intro {
-      margin: 0 0 18px;
-      max-width: 72ch;
-    }
-
-    .auditor-intro h2 {
-      margin: 0 0 5px;
-      font-size: 1.25rem;
-      font-weight: 750;
-      letter-spacing: -0.015em;
-    }
-
-    .auditor-intro p {
-      margin: 0;
-      color: var(--ink-secondary);
-      font-size: 0.92rem;
-    }
-
-    .q-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .q-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 15px 16px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .q-title {
-      margin: 0 0 10px;
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-
-    .q-options {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
+    .q-list { display: flex; flex-direction: column; gap: 14px; }
+    .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px 16px; box-shadow: var(--shadow-sm); }
+    .q-title { margin: 0 0 10px; font-size: 0.92rem; font-weight: 700; }
+    .q-options { display: flex; flex-direction: column; gap: 6px; }
     .q-opt {
-      text-align: left;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      font-size: 0.84rem;
-      color: var(--ink);
-      cursor: pointer;
-      transition: border-color 0.14s ease, background-color 0.14s ease;
+      text-align: left; padding: 9px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-subtle);
+      font-size: 0.84rem; color: var(--ink); cursor: pointer;
     }
+    .q-opt:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+    .q-opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 650; }
 
-    .q-opt:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-hover);
-    }
-
-    .q-opt[aria-pressed="true"] {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      font-weight: 650;
-    }
-
-    .auditor-results {
-      position: sticky;
-      top: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .disaster-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .disaster-row {
-      padding: 12px 13px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-    }
-
-    .disaster-row.pass {
-      background: var(--ok-soft);
-      border-color: var(--ok-border);
-    }
-
-    .disaster-row.warn {
-      background: var(--warn-soft);
-      border-color: var(--warn-border);
-    }
-
-    .disaster-row.fail {
-      background: var(--danger-soft);
-      border-color: var(--danger-border);
-    }
-
-    .disaster-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 4px;
-    }
-
-    .disaster-name {
-      font-size: 0.89rem;
-      font-weight: 700;
-    }
-
-    .disaster-verdict {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
+    .auditor-results { position: sticky; top: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .disaster-list { display: flex; flex-direction: column; gap: 10px; }
+    .disaster-row { padding: 12px 13px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface-subtle); }
+    .disaster-row.pass { background: var(--ok-soft); border-color: var(--ok-border); }
+    .disaster-row.warn { background: var(--warn-soft); border-color: var(--warn-border); }
+    .disaster-row.fail { background: var(--danger-soft); border-color: var(--danger-border); }
+    .disaster-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .disaster-name { font-size: 0.89rem; font-weight: 700; }
+    .disaster-verdict { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); white-space: nowrap; }
     .disaster-row.pass .disaster-verdict { color: var(--ok); border-color: var(--ok-border); }
     .disaster-row.warn .disaster-verdict { color: var(--warn); border-color: var(--warn-border); }
     .disaster-row.fail .disaster-verdict { color: var(--danger); border-color: var(--danger-border); }
-
-    .disaster-detail {
-      margin: 0;
-      font-size: 0.82rem;
-      color: var(--ink-secondary);
-      line-height: 1.44;
-    }
-
-    .loop-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .fix-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .disaster-detail { margin: 0; font-size: 0.82rem; color: var(--ink-secondary); line-height: 1.44; }
+    .loop-list, .fix-list { display: flex; flex-direction: column; gap: 8px; }
     .fix-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      font-size: 0.84rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-subtle); font-size: 0.84rem;
     }
 
     /* ===================================================================== */
-    /* VIEW 3: INTERACTIVE ATTACK SIMULATOR                                  */
+    /* VIEW 3: OFFLINE LINK & OAUTH SCOPE FORENSIC INSPECTOR                 */
     /* ===================================================================== */
-    .sim-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px 20px;
-      margin-bottom: 18px;
-    }
-
-    .sim-header h2 {
-      margin: 0 0 5px;
-      font-size: 1.25rem;
-      font-weight: 750;
-      letter-spacing: -0.015em;
-    }
-
-    .sim-header p {
-      margin: 0;
-      color: var(--ink-secondary);
-      font-size: 0.92rem;
-      max-width: 68ch;
-    }
-
-    .sim-list {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .sim-card {
+    .inspector-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 20px;
       box-shadow: var(--shadow-sm);
+      max-width: 920px;
     }
 
-    .sim-card-head {
+    .inspector-input-row {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 14px;
-      margin-bottom: 12px;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .sim-card-head h3 {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 750;
-    }
-
-    /* Safe Mock Artifact Cards (Zero real brand logos; RFC 2606 .example hosts) */
-    .artifact {
+    .inspector-textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
       background: var(--surface-subtle);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      font-size: 0.87rem;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      color: var(--ink);
+      resize: vertical;
     }
 
-    .artifact-bar {
+    .sample-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 9px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--ink-secondary);
-      overflow-wrap: anywhere;
+      gap: 6px;
     }
 
-    .artifact-tag {
-      font-family: var(--font-sans);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--ink-muted);
-    }
-
-    .artifact-body p {
-      margin: 0 0 8px;
-      max-width: 68ch;
-    }
-
-    .artifact-body p:last-child {
-      margin-bottom: 0;
-    }
-
-    .artifact-url {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 5px 9px;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      font-family: var(--font-mono);
+    .sample-label {
       font-size: 0.8rem;
-      color: var(--ink);
-      overflow-wrap: anywhere;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-right: 4px;
     }
 
-    .artifact-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .artifact-pane {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 11px 12px;
-      font-size: 0.83rem;
-    }
-
-    .artifact-pane h4 {
-      margin: 0 0 6px;
-      font-size: 0.84rem;
-    }
-
-    .scope-list {
-      margin: 8px 0 0;
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.83rem;
-    }
-
-    .scope-danger {
-      color: var(--danger);
-      font-weight: 650;
-    }
-
-    .sim-choices {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sim-choice {
-      text-align: left;
-      padding: 11px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      font-size: 0.88rem;
-      font-weight: 550;
-      cursor: pointer;
-      transition: border-color 0.14s ease, background-color 0.14s ease;
-    }
-
-    .sim-choice:hover {
-      border-color: var(--accent);
-      background: var(--surface-hover);
-    }
-
-    .sim-choice.picked-ok {
-      border-color: var(--ok);
-      background: var(--ok-soft);
-      font-weight: 650;
-    }
-
-    .sim-choice.picked-bad {
-      border-color: var(--danger);
-      background: var(--danger-soft);
-      font-weight: 650;
-    }
-
-    .sim-feedback {
-      margin-top: 14px;
+    .inspector-verdict {
+      margin-top: 18px;
       padding: 14px 16px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
-      font-size: 0.87rem;
-      line-height: 1.52;
+    }
+    .inspector-verdict.danger { background: var(--danger-soft); border-color: var(--danger-border); }
+    .inspector-verdict.warn { background: var(--warn-soft); border-color: var(--warn-border); }
+    .inspector-verdict.ok { background: var(--ok-soft); border-color: var(--ok-border); }
+
+    .inspector-verdict h3 { margin: 0 0 4px; font-size: 1rem; }
+    .inspector-verdict.danger h3 { color: var(--danger); }
+    .inspector-verdict.warn h3 { color: var(--warn); }
+    .inspector-verdict.ok h3 { color: var(--ok); }
+    .inspector-verdict p { margin: 0; font-size: 0.87rem; color: var(--ink); }
+
+    .kv-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
     }
 
-    .sim-feedback.ok {
-      background: var(--ok-soft);
-      border-color: var(--ok-border);
+    .kv-cell {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      min-width: 0;
     }
 
-    .sim-feedback.bad {
-      background: var(--danger-soft);
-      border-color: var(--danger-border);
+    .kv-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
     }
 
-    .sim-feedback-head {
-      font-weight: 750;
-      margin-bottom: 5px;
+    .kv-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
     }
 
-    .sim-feedback.ok .sim-feedback-head { color: var(--ok); }
-    .sim-feedback.bad .sim-feedback-head { color: var(--danger); }
-
-    .sim-feedback-foot {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    /* ===================================================================== */
-    /* VIEW 4: EMERGENCY PHISHING FIRST AID                                  */
-    /* ===================================================================== */
-    .triage-panel {
-      max-width: 840px;
-    }
-
-    .triage-banner {
-      background: var(--danger-soft);
-      border: 1px solid var(--danger-border);
-      border-left: 4px solid var(--danger);
-      border-radius: var(--radius-md);
-      padding: 15px 18px;
-      margin-bottom: 18px;
-    }
-
-    .triage-banner h2 {
-      margin: 0 0 4px;
-      font-size: 1.15rem;
-      color: var(--danger);
-    }
-
-    .triage-banner p {
-      margin: 0;
-      font-size: 0.89rem;
-      color: var(--ink);
-    }
-
-    .triage-list {
-      margin: 0;
+    .finding-list {
+      margin: 14px 0 0;
       padding: 0;
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 8px;
     }
 
-    .triage-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 15px 16px;
+    .finding-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.85rem;
+    }
+    .finding-item.high { border-left: 4px solid var(--danger); background: var(--danger-soft); border-color: var(--danger-border); border-left-color: var(--danger); }
+    .finding-item.med { border-left: 4px solid var(--warn); background: var(--warn-soft); border-color: var(--warn-border); border-left-color: var(--warn); }
+    .finding-item.info { border-left: 4px solid var(--accent); background: var(--accent-soft); border-color: var(--accent-border); border-left-color: var(--accent); }
+
+    /* ===================================================================== */
+    /* VIEW 4: PROTOCOL REPLAY + 5-SCENARIO PHISHING DRILL                   */
+    /* ===================================================================== */
+    .replay-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 24px;
       box-shadow: var(--shadow-sm);
     }
 
-    .triage-card.is-done {
-      border-color: var(--ok-border);
-      background: var(--ok-soft);
+    .replay-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      margin-bottom: 14px;
     }
 
-    .triage-body {
-      flex: 1;
-      min-width: 0;
+    .replay-head h3 { margin: 0; font-size: 1.03rem; font-weight: 750; }
+    .replay-head p { margin: 3px 0 0; font-size: 0.84rem; color: var(--ink-secondary); }
+
+    .replay-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
 
-    .triage-body h3 {
-      margin: 0 0 4px;
-      font-size: 0.98rem;
+    .replay-lanes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
     }
 
-    .triage-card.is-done .triage-body h3 {
-      text-decoration: line-through;
-      color: var(--ink-muted);
-    }
-
-    .triage-body p {
-      margin: 0 0 8px;
-      font-size: 0.88rem;
-      color: var(--ink-secondary);
-      max-width: 68ch;
-    }
-
-    .triage-body code {
-      font-family: var(--font-mono);
-      font-size: 0.81rem;
+    .replay-lane {
       background: var(--surface-subtle);
       border: 1px solid var(--border);
-      padding: 1px 5px;
-      border-radius: 4px;
-      overflow-wrap: anywhere;
-    }
-
-    /* Footer */
-    .site-footer {
-      margin-top: 46px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--ink-muted);
+      border-radius: var(--radius-md);
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: 88ch;
     }
 
-    .site-footer p {
-      margin: 0;
-      line-height: 1.55;
+    .replay-lane h4 {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
+
+    .replay-step {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      line-height: 1.44;
+      opacity: 0.42;
+      transition: opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .replay-step.active {
+      opacity: 1;
+      border-color: var(--accent);
+    }
+
+    .replay-step.done-fail {
+      opacity: 1;
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .replay-step.done-ok {
+      opacity: 1;
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .sim-header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 12px 20px; margin-bottom: 18px;
+    }
+    .sim-header h2 { margin: 0 0 5px; font-size: 1.24rem; font-weight: 750; letter-spacing: -0.015em; }
+    .sim-header p { margin: 0; color: var(--ink-secondary); font-size: 0.91rem; max-width: 68ch; }
+    .sim-list { display: flex; flex-direction: column; gap: 18px; }
+    .sim-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); }
+    .sim-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 12px; }
+    .sim-card-head h3 { margin: 0; font-size: 1.04rem; font-weight: 750; }
+
+    .artifact { background: var(--surface-subtle); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 14px; font-size: 0.87rem; }
+    .artifact-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 9px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-secondary); overflow-wrap: anywhere;
+    }
+    .artifact-tag { font-family: var(--font-sans); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--ink-muted); }
+    .artifact-body p { margin: 0 0 8px; max-width: 68ch; }
+    .artifact-body p:last-child { margin-bottom: 0; }
+    .artifact-url {
+      display: inline-block; margin-top: 6px; padding: 5px 9px; border-radius: var(--radius-sm);
+      background: var(--surface); border: 1px dashed var(--border-strong); font-family: var(--font-mono);
+      font-size: 0.8rem; color: var(--ink); overflow-wrap: anywhere;
+    }
+    .artifact-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .artifact-pane { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px 12px; font-size: 0.83rem; }
+    .artifact-pane h4 { margin: 0 0 6px; font-size: 0.84rem; }
+    .scope-list { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 0.83rem; }
+    .scope-danger { color: var(--danger); font-weight: 650; }
+
+    .sim-choices { display: flex; flex-direction: column; gap: 8px; }
+    .sim-choice {
+      text-align: left; padding: 11px 14px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong); background: var(--surface); font-size: 0.88rem; font-weight: 550; cursor: pointer;
+    }
+    .sim-choice:hover { border-color: var(--accent); background: var(--surface-hover); }
+    .sim-choice.picked-ok { border-color: var(--ok); background: var(--ok-soft); font-weight: 650; }
+    .sim-choice.picked-bad { border-color: var(--danger); background: var(--danger-soft); font-weight: 650; }
+
+    .sim-feedback { margin-top: 14px; padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid var(--border); font-size: 0.87rem; line-height: 1.52; }
+    .sim-feedback.ok { background: var(--ok-soft); border-color: var(--ok-border); }
+    .sim-feedback.bad { background: var(--danger-soft); border-color: var(--danger-border); }
+    .sim-feedback-head { font-weight: 750; margin-bottom: 5px; }
+    .sim-feedback.ok .sim-feedback-head { color: var(--ok); }
+    .sim-feedback.bad .sim-feedback-head { color: var(--danger); }
+    .sim-feedback-foot { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* ===================================================================== */
+    /* VIEW 5: EMERGENCY PHISHING FIRST AID                                  */
+    /* ===================================================================== */
+    .triage-panel { max-width: 840px; }
+    .triage-banner {
+      background: var(--danger-soft); border: 1px solid var(--danger-border); border-left: 4px solid var(--danger);
+      border-radius: var(--radius-md); padding: 15px 18px; margin-bottom: 18px;
+    }
+    .triage-banner h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--danger); }
+    .triage-banner p { margin: 0; font-size: 0.89rem; color: var(--ink); }
+    .triage-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 11px; }
+    .triage-card {
+      display: flex; align-items: flex-start; gap: 14px; padding: 15px 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+    }
+    .triage-card.is-done { border-color: var(--ok-border); background: var(--ok-soft); }
+    .triage-body { flex: 1; min-width: 0; }
+    .triage-body h3 { margin: 0 0 4px; font-size: 0.98rem; }
+    .triage-card.is-done .triage-body h3 { text-decoration: line-through; color: var(--ink-muted); }
+    .triage-body p { margin: 0 0 8px; font-size: 0.88rem; color: var(--ink-secondary); max-width: 68ch; }
+    .triage-body code { font-family: var(--font-mono); font-size: 0.81rem; background: var(--surface-subtle); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 46px; padding-top: 20px; border-top: 1px solid var(--border);
+      font-size: 0.82rem; color: var(--ink-muted); display: flex; flex-direction: column; gap: 8px; max-width: 88ch;
+    }
+    .site-footer p { margin: 0; line-height: 1.55; }
 
     /* Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(12, 20, 32, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
+      position: fixed; inset: 0; z-index: 100; background: rgba(12, 20, 32, 0.65);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
     }
-
     .modal-panel {
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      display: flex;
-      flex-direction: column;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      overflow: hidden;
+      width: 100%; max-width: 540px; max-height: 90vh; display: flex; flex-direction: column;
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md); overflow: hidden;
     }
-
-    .modal-panel.modal-wide {
-      max-width: 820px;
-    }
-
+    .modal-panel.modal-wide { max-width: 820px; }
     .modal-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px 14px;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-subtle);
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 12px 14px; padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--surface-subtle);
     }
-
-    .modal-header > div:first-child {
-      flex: 1 1 200px;
-      min-width: 0;
-    }
-
-    .modal-header h3 {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 750;
-    }
-
-    .modal-header p {
-      margin: 3px 0 0;
-      font-size: 0.84rem;
-      color: var(--ink-secondary);
-    }
-
-    .modal-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 10px 20px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .modal-body {
-      padding: 18px 20px;
-      overflow-y: auto;
-      overflow-x: hidden;
-    }
-
-    .modal-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 10px;
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      background: var(--surface-subtle);
-    }
+    .modal-header > div:first-child { flex: 1 1 200px; min-width: 0; }
+    .modal-header h3 { margin: 0; font-size: 1.05rem; font-weight: 750; }
+    .modal-header p { margin: 3px 0 0; font-size: 0.84rem; color: var(--ink-secondary); }
+    .modal-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .modal-body { padding: 18px 20px; overflow-y: auto; overflow-x: hidden; }
+    .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--border); background: var(--surface-subtle); }
 
     /* Printable Paper Sheet */
-    .paper-sheet {
-      background: #ffffff;
-      color: #102033;
-      padding: 24px 26px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      line-height: 1.44;
-    }
-
-    .paper-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      border-bottom: 2px solid #102033;
-      padding-bottom: 9px;
-      margin-bottom: 13px;
-    }
-
-    .paper-head h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .paper-head p {
-      margin: 3px 0 0;
-      font-size: 11.5px;
-      color: #3f536b;
-    }
-
-    .paper-meta {
-      text-align: right;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: #3f536b;
-      white-space: nowrap;
-    }
-
-    .paper-sec {
-      margin-bottom: 12px;
-    }
-
-    .paper-sec h2 {
-      margin: 0 0 7px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #edf1f6;
-      border: 1px solid #cbd5e1;
-      padding: 5px 9px;
-      border-radius: 4px;
-    }
-
-    .paper-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .paper-box {
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 9px 11px;
-    }
-
-    .paper-line {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      margin-top: 7px;
-      font-size: 12px;
-    }
-
+    .paper-sheet { background: #ffffff; color: #102033; padding: 24px 26px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: var(--font-sans); font-size: 13px; line-height: 1.44; }
+    .paper-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #102033; padding-bottom: 9px; margin-bottom: 13px; }
+    .paper-head h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+    .paper-head p { margin: 3px 0 0; font-size: 11.5px; color: #3f536b; }
+    .paper-meta { text-align: right; font-family: var(--font-mono); font-size: 11px; color: #3f536b; white-space: nowrap; }
+    .paper-sec { margin-bottom: 12px; }
+    .paper-sec h2 { margin: 0 0 7px; font-size: 12px; font-weight: 700; background: #edf1f6; border: 1px solid #cbd5e1; padding: 5px 9px; border-radius: 4px; }
+    .paper-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .paper-box { border: 1px solid #cbd5e1; border-radius: 4px; padding: 9px 11px; }
+    .paper-line { display: flex; align-items: baseline; gap: 6px; margin-top: 7px; font-size: 12px; }
     .paper-line:first-child { margin-top: 0; }
-
-    .paper-blank {
-      flex: 1;
-      border-bottom: 1px solid #64748b;
-      min-height: 14px;
-    }
-
-    .paper-codes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px 20px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-
-    .paper-checkline {
-      margin-top: 5px;
-      font-size: 12px;
-    }
-
+    .paper-blank { flex: 1; border-bottom: 1px solid #64748b; min-height: 14px; }
+    .paper-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 20px; font-family: var(--font-mono); font-size: 12px; }
+    .paper-checkline { margin-top: 5px; font-size: 12px; }
     .paper-checkline:first-child { margin-top: 0; }
-
-    .paper-foot {
-      margin-top: 11px;
-      padding-top: 8px;
-      border-top: 1px solid #cbd5e1;
-      font-size: 10.5px;
-      color: #475569;
-      text-align: center;
-    }
-
-    #print-sheet {
-      display: none;
-    }
+    .paper-foot { margin-top: 11px; padding-top: 8px; border-top: 1px solid #cbd5e1; font-size: 10.5px; color: #475569; text-align: center; }
+    #print-sheet { display: none; }
 
     /* Responsive Breakpoints */
     @media (max-width: 1020px) {
-      .chain-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .workspace,
-      .auditor-grid {
-        grid-template-columns: 1fr;
-      }
-      .rail,
-      .auditor-results {
-        position: static;
-      }
+      .chain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace, .auditor-grid { grid-template-columns: 1fr; }
+      .rail, .auditor-results { position: static; }
     }
 
     @media (max-width: 680px) {
-      .shell {
-        padding: 16px 14px 44px;
-      }
-      .chain-grid,
-      .artifact-split,
-      .paper-grid-2,
-      .paper-codes {
-        grid-template-columns: 1fr;
-      }
-      .step-drawer {
-        padding: 14px 14px 16px;
-      }
-      .paper-head {
-        flex-direction: column;
-      }
-      .paper-meta {
-        text-align: left;
-        white-space: normal;
-      }
-      .paper-sheet {
-        padding: 18px 16px;
-      }
+      .shell { padding: 16px 14px 44px; }
+      .chain-grid, .artifact-split, .replay-lanes, .paper-grid-2, .paper-codes { grid-template-columns: 1fr; }
+      .step-drawer { padding: 14px 14px 16px; }
+      .paper-head { flex-direction: column; }
+      .paper-meta { text-align: left; white-space: normal; }
+      .paper-sheet { padding: 18px 16px; }
     }
 
     @media print {
-      @page {
-        margin: 0.45in;
-        size: letter portrait;
-      }
-      body {
-        background: #ffffff !important;
-        color: #102033 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .no-print {
-        display: none !important;
-      }
-      #print-sheet {
-        display: block !important;
-      }
-      #print-sheet .paper-sheet {
-        border: none;
-        padding: 0;
-        border-radius: 0;
-      }
+      @page { margin: 0.45in; size: letter portrait; }
+      body { background: #ffffff !important; color: #102033 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      #print-sheet { display: block !important; }
+      #print-sheet .paper-sheet { border: none; padding: 0; border-radius: 0; }
     }
   </style>
 </head>
 <body>
   <div id="app-shell" class="shell no-print">
-    <!-- Top Header -->
+    <!-- Header -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
@@ -2021,7 +1012,7 @@
         <div>
           <h1>Account Hardening Playbook</h1>
           <p class="brand-subtitle">
-            Independent security checklist, lockout-loop auditor, and phishing drill for protecting a Google Account against real-time phishing proxies, remote Android wipes, SIM swaps, and SSO takeovers.
+            Independent offline security checklist, live blast-radius topology auditor, URL &amp; OAuth scope inspector, physical FIDO2 key tester, and phishing drill for protecting a Google Account.
           </p>
         </div>
       </div>
@@ -2064,7 +1055,7 @@
       </div>
     </header>
 
-    <!-- Signature Focal Piece: Interactive 4-Link Attack Chain -->
+    <!-- Signature Hero: 4-Link Attack Chain -->
     <section class="chain-panel" aria-labelledby="chain-heading">
       <div class="chain-header">
         <div>
@@ -2076,18 +1067,22 @@
       <div id="chain-grid" class="chain-grid"></div>
     </section>
 
-    <!-- Primary Workspace Navigation -->
+    <!-- Primary 5-Tool Workspace Navigation -->
     <nav class="view-nav" role="tablist" aria-label="Playbook tools" id="view-nav">
       <button type="button" role="tab" class="view-tab" data-view="checklist" aria-selected="true" aria-controls="view-checklist">
         <span>Hardening Checklist</span>
         <span id="nav-checklist-count" class="view-tab-count">0/15</span>
       </button>
       <button type="button" role="tab" class="view-tab" data-view="auditor" aria-selected="false" aria-controls="view-auditor">
-        <span>Lockout &amp; Loop Auditor</span>
+        <span>Lockout &amp; Topology Map</span>
         <span id="nav-auditor-count" class="view-tab-count">4 risks</span>
       </button>
+      <button type="button" role="tab" class="view-tab" data-view="inspector" aria-selected="false" aria-controls="view-inspector">
+        <span>Link &amp; OAuth Inspector</span>
+        <span class="view-tab-count">Offline</span>
+      </button>
       <button type="button" role="tab" class="view-tab" data-view="simulator" aria-selected="false" aria-controls="view-simulator">
-        <span>Phishing &amp; Attack Drill</span>
+        <span>Attack Replay &amp; Drill</span>
         <span id="nav-sim-count" class="view-tab-count">0/5</span>
       </button>
       <button type="button" role="tab" class="view-tab" data-view="triage" aria-selected="false" aria-controls="view-triage">
@@ -2101,7 +1096,6 @@
     <!-- =================================================================== -->
     <div id="view-checklist" class="view-panel" role="tabpanel">
       <div class="workspace">
-        <!-- Left Rail -->
         <aside class="rail" aria-label="Progress and setup controls">
           <section class="card" aria-labelledby="posture-heading">
             <h2 id="posture-heading" class="card-title">Hardening posture</h2>
@@ -2112,8 +1106,9 @@
             <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="posture-bar-wrap">
               <div id="posture-bar" class="progress-fill" style="width: 0%;"></div>
             </div>
+            <div id="posture-time" class="posture-meta">Estimated remaining time: ~55 min</div>
             <p id="posture-hint" class="posture-hint">
-              Start with Phase 1 and Phase 2 to block real-time phishing proxies and remote-wipe lockouts.
+              Don't have hardware keys yet? Use the "Do Today (No Key Yet)" filter to finish carrier locks, recovery isolation, and OAuth cleanup right now.
             </p>
           </section>
 
@@ -2174,7 +1169,7 @@
           <section class="card" aria-labelledby="local-heading">
             <h2 id="local-heading" class="card-title">Maintenance &amp; local data</h2>
             <p class="local-note">
-              Zero external network requests. Checkboxes and notes stay strictly in browser <code>localStorage</code>. Never type passwords, PINs, or backup codes into notes.
+              Zero external network requests (strict <code>default-src 'none'</code> CSP). Notes stay in browser <code>localStorage</code>. Never enter passwords, PINs, or backup codes.
             </p>
             <div class="tool-stack">
               <button id="btn-download-ics" type="button" class="btn">Add 6-Month Audit Reminder (.ics)</button>
@@ -2192,11 +1187,11 @@
           </section>
         </aside>
 
-        <!-- Main Checklist Stream -->
         <main class="main-col">
           <div class="toolbar">
             <div class="filter-group" id="filter-bar" role="group" aria-label="Filter checklist steps">
               <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All steps</button>
+              <button type="button" class="filter-tab" data-filter="today" aria-pressed="false">Do Today (No Key Yet)</button>
               <button type="button" class="filter-tab" data-filter="remaining" aria-pressed="false">Remaining</button>
               <button type="button" class="filter-tab" data-filter="completed" aria-pressed="false">Completed</button>
             </div>
@@ -2218,13 +1213,29 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- VIEW 2: ZERO-KNOWLEDGE LOCKOUT & DEPENDENCY LOOP AUDITOR            -->
+    <!-- VIEW 2: LOCKOUT AUDITOR + LIVE SVG BLAST-RADIUS TOPOLOGY MAP        -->
     <!-- =================================================================== -->
     <div id="view-auditor" class="view-panel" role="tabpanel" hidden>
-      <div class="auditor-intro">
-        <h2>Lockout &amp; circular-dependency auditor</h2>
-        <p>Describe how your account is wired today—no emails, passwords, or secrets required. The auditor tests your setup against four failure modes and flags hidden lockout loops.</p>
+      <div class="section-intro">
+        <h2>Interactive identity topology &amp; lockout-loop auditor</h2>
+        <p>Map how your account, phone, recovery email, vault, and carrier connect—without entering a single secret. Trigger a failure simulation on the graph to see what breaks and what stays standing.</p>
       </div>
+
+      <!-- Live Interactive SVG Blast-Radius Graph -->
+      <section class="topo-card" aria-labelledby="topo-heading">
+        <div class="topo-bar">
+          <h3 id="topo-heading">Live identity &amp; blast-radius map</h3>
+          <div class="topo-sim-btns" id="topo-sim-bar">
+            <button type="button" class="btn btn-sm" data-topo-sim="normal" aria-pressed="true">Steady state</button>
+            <button type="button" class="btn btn-sm" data-topo-sim="hijack" aria-pressed="false">Simulate: Account hijacked</button>
+            <button type="button" class="btn btn-sm" data-topo-sim="phone" aria-pressed="false">Simulate: Phone wiped/lost</button>
+            <button type="button" class="btn btn-sm" data-topo-sim="simswap" aria-pressed="false">Simulate: SIM swap</button>
+          </div>
+        </div>
+        <div class="topo-svg-wrap" id="topo-svg-wrap"></div>
+        <p id="topo-caption" class="topo-caption"></p>
+      </section>
+
       <div class="auditor-grid">
         <div id="auditor-questions" class="q-list"></div>
         <aside id="auditor-results" class="auditor-results" aria-live="polite"></aside>
@@ -2232,13 +1243,56 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- VIEW 3: SAFE INTERACTIVE PHISHING & ATTACK DRILL                    -->
+    <!-- VIEW 3: OFFLINE SUSPICIOUS LINK & OAUTH SCOPE FORENSIC INSPECTOR    -->
+    <!-- =================================================================== -->
+    <div id="view-inspector" class="view-panel" role="tabpanel" hidden>
+      <div class="section-intro">
+        <h2>Offline suspicious link &amp; OAuth scope inspector</h2>
+        <p>Right-click a suspicious link in an email, choose <strong>Copy link address</strong>, and paste it here without opening it. This page's <code>default-src 'none'</code> security policy guarantees it can never visit or fetch any URL you paste—it only parses the text locally to expose lookalike domains, homographs, redirect tricks, and dangerous OAuth permissions.</p>
+      </div>
+
+      <section class="inspector-box">
+        <div class="inspector-input-row">
+          <label for="inspector-input" class="control-label" style="margin-bottom: 0;">Paste URL to inspect offline (never opens or fetches the link)</label>
+          <textarea id="inspector-input" class="inspector-textarea" placeholder="https://accounts.google.com/o/oauth2/v2/auth?client_id=...&amp;scope=... or any suspicious link from email" spellcheck="false" autocomplete="off"></textarea>
+
+          <div class="sample-row" id="inspector-samples">
+            <span class="sample-label">Try a sample trap:</span>
+            <button type="button" class="btn btn-sm" data-sample="subdomain">Subdomain spoof</button>
+            <button type="button" class="btn btn-sm" data-sample="userinfo">@ userinfo trick</button>
+            <button type="button" class="btn btn-sm" data-sample="homograph">Homograph / Punycode</button>
+            <button type="button" class="btn btn-sm" data-sample="oauth">Dangerous OAuth link</button>
+            <button type="button" class="btn btn-sm btn-subtle" id="btn-inspector-clear">Clear</button>
+          </div>
+        </div>
+
+        <div id="inspector-output"></div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: PROTOCOL REPLAY + 5-SCENARIO PHISHING DRILL                 -->
     <!-- =================================================================== -->
     <div id="view-simulator" class="view-panel" role="tabpanel" hidden>
+      <!-- Interactive Side-by-Side Protocol Replay -->
+      <section class="replay-card" aria-labelledby="replay-heading">
+        <div class="replay-head">
+          <div>
+            <h3 id="replay-heading">Side-by-side protocol replay: Push Prompt vs. FIDO2 Hardware Key</h3>
+            <p>Step through what happens at each millisecond when you accidentally land on a real-time AiTM phishing proxy (<code>accounts-verify.example</code>).</p>
+          </div>
+          <div class="replay-controls">
+            <button type="button" class="btn btn-sm btn-primary" id="btn-replay-next">Next step (1/4)</button>
+            <button type="button" class="btn btn-sm" id="btn-replay-reset">Restart</button>
+          </div>
+        </div>
+        <div id="replay-lanes" class="replay-lanes"></div>
+      </section>
+
       <div class="sim-header">
         <div>
           <h2>Safe phishing &amp; takeover drill</h2>
-          <p>Practice spotting real-time phishing proxies, number-matching prompt traps, over-scoped OAuth requests, and remote-wipe lockouts. All domains shown use reserved fictional <code>.example</code> hostnames.</p>
+          <p>Practice spotting real-time phishing proxies, number-matching prompt traps, over-scoped OAuth requests, and remote-wipe lockouts. All simulated domains use reserved RFC 2606 <code>.example</code> hostnames.</p>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
           <span id="sim-score-pill" class="phase-count">0 of 5 passed</span>
@@ -2249,7 +1303,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- VIEW 4: EMERGENCY PHISHING FIRST AID                                -->
+    <!-- VIEW 5: EMERGENCY PHISHING FIRST AID                                -->
     <!-- =================================================================== -->
     <div id="view-triage" class="view-panel" role="tabpanel" hidden>
       <div class="triage-panel">
@@ -2301,7 +1355,7 @@
     </div>
   </div>
 
-  <!-- Print Preview Modal (2 Sheets: Offline Paper Recovery Sheet + Phishing First-Aid Card) -->
+  <!-- Print Preview Modal -->
   <div id="print-modal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="print-title">
     <div class="modal-panel modal-wide">
       <div class="modal-header">
@@ -2333,15 +1387,19 @@
 
       const STORAGE_KEY = 'account_hardening_playbook_v3';
       const LEGACY_STORAGE_KEY = 'account_hardening_playbook_v2';
-      const VALID_VIEWS = new Set(['checklist', 'auditor', 'simulator', 'triage']);
+      const VALID_VIEWS = new Set(['checklist', 'auditor', 'inspector', 'simulator', 'triage']);
       const VALID_MODES = new Set(['app', 'manual']);
       const VALID_ACCOUNTS = new Set(['personal', 'workspace']);
       const VALID_CARRIERS = new Set(['att', 'verizon', 'tmobile', 'fi', 'other', 'intl']);
-      const VALID_FILTERS = new Set(['all', 'remaining', 'completed']);
+      const VALID_FILTERS = new Set(['all', 'today', 'remaining', 'completed']);
       const VALID_THEMES = new Set(['light', 'dark']);
       const MAX_STEP_ID = 16;
 
       let activePrintSheet = 'recovery';
+      let topoSimMode = 'normal'; // 'normal' | 'hijack' | 'phone' | 'simswap'
+      let replayStage = 1; // 1..4
+      let ephemeralCredId = null; // In-memory only for live local WebAuthn test
+      let keyTestLog = null; // { kind: 'ok'|'warn'|'err', msg: string }
 
       function defaultState() {
         return {
@@ -2464,7 +1522,259 @@
       let state = loadState();
 
       // =====================================================================
-      // DATA: CARRIERS, CHAIN, TRIAGE, AUDITOR, SIMULATOR
+      // PURE FORENSIC URL & OAUTH SCOPE ANALYZER (100% OFFLINE)
+      // =====================================================================
+      const SHORTENER_HOSTS = new Set([
+        'bit.ly', 'tinyurl.com', 't.co', 'ow.ly', 'rb.gy', 'cutt.ly', 'is.gd',
+        'shorturl.at', 'lnkd.in', 'buff.ly', 'rebrand.ly', 'tiny.cc', 'goo.gl'
+      ]);
+
+      const OFFICIAL_GOOGLE_ROOTS = new Set([
+        'google.com', 'youtube.com', 'googleapis.com', 'gstatic.com', 'g.co'
+      ]);
+
+      const OAUTH_SCOPE_CATALOG = [
+        { match: 'https://mail.google.com', severity: 'high', label: 'FULL GMAIL TAKEOVER: Read, compose, send, and permanently delete all email.' },
+        { match: 'auth/gmail.modify', severity: 'high', label: 'GMAIL MODIFY: Read, label, trash, and send mail on your behalf.' },
+        { match: 'auth/gmail.send', severity: 'high', label: 'GMAIL SEND: Send emails directly from your address.' },
+        { match: 'auth/gmail.settings', severity: 'high', label: 'GMAIL SETTINGS: Create forwarding rules and silent filters.' },
+        { match: 'auth/gmail.readonly', severity: 'med', label: 'GMAIL READ-ONLY: Read all messages and password-reset codes in your inbox.' },
+        { match: 'auth/drive', severity: 'high', label: 'GOOGLE DRIVE ACCESS: View, edit, or delete files in your Google Drive.' },
+        { match: 'auth/youtube.force-ssl', severity: 'high', label: 'FULL YOUTUBE MANAGEMENT: Edit, upload, or delete videos and channel settings.' },
+        { match: 'auth/youtube', severity: 'high', label: 'YOUTUBE ACCOUNT MANAGEMENT: Manage videos, playlists, and channel account.' },
+        { match: 'auth/youtube.upload', severity: 'med', label: 'YOUTUBE UPLOAD: Upload new videos directly to your channel.' },
+        { match: 'auth/yt-analytics.readonly', severity: 'med', label: 'YOUTUBE ANALYTICS READ: Read revenue/audience analytics (safer to export a static PDF instead).' },
+        { match: 'auth/contacts', severity: 'med', label: 'CONTACTS ACCESS: Read or modify your entire address book.' },
+        { match: 'auth/cloud-platform', severity: 'high', label: 'GOOGLE CLOUD FULL ACCESS: Manage cloud projects, billing, and infrastructure.' },
+        { match: 'openid', severity: 'info', label: 'Basic sign-in identifier (OpenID).' },
+        { match: 'email', severity: 'info', label: 'View your email address.' },
+        { match: 'profile', severity: 'info', label: 'View your basic profile name and photo.' }
+      ];
+
+      const SAMPLE_URLS = {
+        subdomain: 'https://accounts.google.com.analytics-partner-verify.example/ServiceLogin?continue=https://studio.youtube.com',
+        userinfo: 'https://accounts.google.com@media-sponsor-login.example/signin/v2/identifier',
+        homograph: 'https://xn--gogle-1qa.example/accounts/signin?verify=partner',
+        oauth: 'https://accounts.google.com/o/oauth2/v2/auth?client_id=987654321.apps.googleusercontent.com&redirect_uri=https://creator-mediakit-sync.example/callback&response_type=code&access_type=offline&scope=https://mail.google.com/%20https://www.googleapis.com/auth/youtube%20https://www.googleapis.com/auth/yt-analytics.readonly'
+      };
+
+      function getRegistrableDomain(hostname) {
+        const clean = hostname.toLowerCase().replace(/\.$/, '');
+        const parts = clean.split('.').filter(Boolean);
+        if (parts.length <= 2) return clean;
+        const multiTlds = new Set(['co.uk', 'org.uk', 'gov.uk', 'com.au', 'co.jp', 'com.br', 'co.nz', 'co.in']);
+        const lastTwo = parts.slice(-2).join('.');
+        if (multiTlds.has(lastTwo) && parts.length >= 3) {
+          return parts.slice(-3).join('.');
+        }
+        return lastTwo;
+      }
+
+      function analyzeSuspiciousUrl(rawInput) {
+        const trimmed = String(rawInput || '').trim();
+        if (!trimmed) return null;
+
+        const findings = [];
+        let parsed = null;
+
+        // Catch dangerous non-HTTP schemes immediately
+        if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
+          return {
+            verdict: 'danger',
+            verdictTitle: 'Dangerous non-web URI scheme',
+            verdictBody: 'Never open javascript:, data:, or file: links received from email or chat.',
+            host: '(non-web URI)',
+            rootDomain: '(none)',
+            protocol: trimmed.split(':')[0].toLowerCase() + ':',
+            oauth: null,
+            findings: [{ severity: 'high', text: 'Non-HTTP URI scheme detected. Legitimate sign-in portals always use https://.' }]
+          };
+        }
+
+        const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+        try {
+          parsed = new URL(candidate);
+        } catch (err) {
+          return {
+            verdict: 'warn',
+            verdictTitle: 'Could not parse as a standard URL',
+            verdictBody: 'Check that you copied the complete link starting with https://.',
+            host: '(unparsed)',
+            rootDomain: '(none)',
+            protocol: '(unknown)',
+            oauth: null,
+            findings: [{ severity: 'med', text: 'Malformed URL string. Do not click unclear or obfuscated links.' }]
+          };
+        }
+
+        const host = parsed.hostname.toLowerCase();
+        const rootDomain = getRegistrableDomain(host);
+        const isOfficialGoogle = OFFICIAL_GOOGLE_ROOTS.has(rootDomain);
+
+        // 1. Userinfo '@' spoofing check
+        if (parsed.username || parsed.password || /https?:\/\/[^/?#]*@/i.test(trimmed)) {
+          findings.push({
+            severity: 'high',
+            text: `Userinfo "@" spoofing detected! Everything before "@" is ignored as a fake username—your browser actually connects to "${host}".`
+          });
+        }
+
+        // 2. Non-HTTPS protocol
+        if (parsed.protocol !== 'https:') {
+          findings.push({
+            severity: 'high',
+            text: `Unencrypted "${parsed.protocol}" scheme. Real sign-in pages always use HTTPS.`
+          });
+        }
+
+        // 3. Raw IP address host
+        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith('[') || host.includes(':')) {
+          findings.push({
+            severity: 'high',
+            text: `Raw IP address hostname (${host}). Legitimate account portals never ask you to sign in on an IP address.`
+          });
+        }
+
+        // 4. Unusual port
+        if (parsed.port && parsed.port !== '443' && parsed.port !== '80') {
+          findings.push({
+            severity: 'med',
+            text: `Non-standard port :${parsed.port} specified in URL.`
+          });
+        }
+
+        // 5. Punycode / IDN / Non-ASCII homograph check
+        if (host.includes('xn--') || /[^\x00-\x7F]/.test(trimmed)) {
+          findings.push({
+            severity: 'high',
+            text: 'Internationalized / Punycode ("xn--") or non-ASCII characters detected. Attackers swap lookalike Cyrillic or Unicode letters to imitate trusted domains.'
+          });
+        }
+
+        // 6. Lookalike brand impersonation check
+        const brandKeywords = ['google', 'gmail', 'youtube', 'studio', 'accounts', 'oauth', 'workspace', 'signin', 'security'];
+        const matchedBrandWords = brandKeywords.filter(w => host.includes(w));
+        if (!isOfficialGoogle && matchedBrandWords.length > 0) {
+          findings.push({
+            severity: 'high',
+            text: `Domain impersonation alert: the true destination domain is "${rootDomain}", NOT google.com or youtube.com—even though "${matchedBrandWords.join(', ')}" appears in the hostname.`
+          });
+        }
+
+        // 7. URL shortener detection
+        if (SHORTENER_HOSTS.has(host) || SHORTENER_HOSTS.has(rootDomain)) {
+          findings.push({
+            severity: 'med',
+            text: `URL shortener (${host}) hides the real destination. Never enter credentials after clicking a shortened link.`
+          });
+        }
+
+        // 8. Nested redirect / continue parameters pointing off-domain
+        ['redirect', 'url', 'next', 'continue', 'dest', 'target'].forEach(param => {
+          const val = parsed.searchParams.get(param);
+          if (val && /^https?:\/\//i.test(val)) {
+            try {
+              const nestedHost = new URL(val).hostname.toLowerCase();
+              if (!OFFICIAL_GOOGLE_ROOTS.has(getRegistrableDomain(nestedHost)) && !isOfficialGoogle) {
+                findings.push({
+                  severity: 'med',
+                  text: `Contains nested "${param}=" redirect referencing "${nestedHost}".`
+                });
+              }
+            } catch (e) { /* ignore malformed nested param */ }
+          }
+        });
+
+        // 9. OAuth Consent Link Deep Scope Decoder!
+        let oauth = null;
+        const scopeRaw = parsed.searchParams.get('scope');
+        const redirectUri = parsed.searchParams.get('redirect_uri');
+        const accessType = parsed.searchParams.get('access_type');
+        const clientId = parsed.searchParams.get('client_id');
+
+        if (scopeRaw || /oauth2|\/o\/oauth/i.test(parsed.pathname)) {
+          const rawScopes = (scopeRaw || '').split(/[\s,+]+/).map(s => s.trim()).filter(Boolean);
+          const decodedScopes = rawScopes.map(s => {
+            const found = OAUTH_SCOPE_CATALOG.find(item => s === item.match || s.includes(item.match));
+            return found
+              ? { raw: s, severity: found.severity, label: found.label }
+              : { raw: s, severity: 'med', label: `Unlisted third-party OAuth permission scope: ${s}` };
+          });
+
+          oauth = {
+            clientId: clientId || '(not shown)',
+            redirectUri: redirectUri || '(not shown)',
+            accessType: accessType || 'online (session)',
+            scopes: decodedScopes
+          };
+
+          if (accessType === 'offline') {
+            findings.push({
+              severity: 'high',
+              text: 'OAuth requests "access_type=offline": this grants a persistent background refresh token that keeps accessing your account even after you close the browser.'
+            });
+          }
+
+          if (redirectUri) {
+            try {
+              const rHost = new URL(redirectUri).hostname.toLowerCase();
+              findings.push({
+                severity: OFFICIAL_GOOGLE_ROOTS.has(getRegistrableDomain(rHost)) ? 'info' : 'med',
+                text: `OAuth authorization token will be handed to external domain "${rHost}". Only approve if you initiated this integration yourself.`
+              });
+            } catch (e) {
+              findings.push({ severity: 'med', text: `OAuth redirect_uri is malformed: ${redirectUri}` });
+            }
+          }
+
+          const highScopes = decodedScopes.filter(d => d.severity === 'high');
+          if (highScopes.length > 0) {
+            findings.push({
+              severity: 'high',
+              text: `Requests ${highScopes.length} high-risk OAuth permission(s) (such as full Gmail, Drive, or YouTube management). Never approve this from an emailed sponsor or partner link.`
+            });
+          }
+        }
+
+        // Determine overall verdict
+        const hasHigh = findings.some(f => f.severity === 'high');
+        const hasMed = findings.some(f => f.severity === 'med');
+        let verdict = 'warn';
+        let verdictTitle = 'Unknown third-party domain — do not sign in to Google here';
+        let verdictBody = `This link leads to "${rootDomain}". Even if the site is legitimate, never enter your Google password or approve Google 2FA through an emailed link.`;
+
+        if (hasHigh) {
+          verdict = 'danger';
+          verdictTitle = oauth && isOfficialGoogle
+            ? 'High-risk OAuth permission request — do not approve blindly'
+            : 'High-risk phishing or spoofing indicators detected';
+          verdictBody = oauth && isOfficialGoogle
+            ? 'Even though the host is accounts.google.com, the requested scopes or offline refresh token hand dangerous control over your account to a third-party app.'
+            : 'Do NOT click or sign in. Close the email, open your own browser bookmark manually, and verify any request directly from inside your official dashboard.';
+        } else if (isOfficialGoogle && !hasMed && !oauth) {
+          verdict = 'ok';
+          verdictTitle = `Official ${rootDomain} hostname (still verify by typing or bookmarking)`;
+          verdictBody = 'No spoofing tricks or dangerous OAuth scopes were found in this string. As a habit, open your own bookmarked dashboard rather than clicking emailed links.';
+        } else if (isOfficialGoogle && oauth) {
+          verdict = 'warn';
+          verdictTitle = 'Google OAuth consent request — inspect redirect & scopes carefully';
+          verdictBody = 'If a sponsor or agency sent this link to check stats, export a static PDF or screenshot from your own dashboard instead of connecting a third-party OAuth app.';
+        }
+
+        return {
+          verdict,
+          verdictTitle,
+          verdictBody,
+          host,
+          rootDomain,
+          protocol: parsed.protocol,
+          oauth,
+          findings
+        };
+      }
+
+      // =====================================================================
+      // DATA: CARRIERS, CHAIN, TRIAGE, AUDITOR, REPLAY, SIMULATOR
       // =====================================================================
       const CARRIER_DATA = {
         att: {
@@ -2547,29 +1857,28 @@
         'Hi — I would like to add the maximum anti-SIM-swap protections available on all lines of my account. Please enable (1) a SIM-change / eSIM reissue block, (2) a Number Lock / Port-Out Freeze, and (3) a custom account security PIN/passcode required before any SIM swap or port-out request can be processed. Can you confirm all three are active on my account today?';
 
       const CHAIN_META = [
+        { phaseId: 1, stage: 'Link 1', title: 'Real-time phishing sign-in', desc: 'A spoofed login proxy captures password + phone number-matching prompt in real time.' },
+        { phaseId: 2, stage: 'Link 2', title: 'Remote wipe & recovery lockout', desc: 'Hijacked account triggers Android wipe, deletes stored codes, and traps the owner out.' },
+        { phaseId: 3, stage: 'Link 3', title: 'Phone number hijack', desc: 'Attackers swap or port your SIM to intercept SMS resets for banks and services.' },
+        { phaseId: 4, stage: 'Link 4', title: 'Cross-account cascade', desc: 'One compromised inbox unlocks every SSO-linked service and password-reset target.' }
+      ];
+
+      const REPLAY_STEPS = [
         {
-          phaseId: 1,
-          stage: 'Link 1',
-          title: 'Real-time phishing sign-in',
-          desc: 'A spoofed login proxy captures password + phone number-matching prompt in real time.'
+          push: '<strong>1. Lure clicked:</strong> You open a fake portal at <code>accounts-verify.example</code>. Behind the scenes, the attacker\'s reverse proxy opens a live session to real <code>accounts.google.com</code>.',
+          fido: '<strong>1. Lure clicked:</strong> You open the exact same fake portal at <code>accounts-verify.example</code>. The attacker\'s reverse proxy starts relaying real <code>accounts.google.com</code>.'
         },
         {
-          phaseId: 2,
-          stage: 'Link 2',
-          title: 'Remote wipe & recovery lockout',
-          desc: 'Hijacked account triggers Android wipe, deletes stored codes, and traps the owner out.'
+          push: '<strong>2. Password relayed:</strong> You type your password. The proxy forwards it to Google in 50 ms. Google replies with challenge number <strong>47</strong> and pushes a real prompt to your phone.',
+          fido: '<strong>2. Password relayed:</strong> Even if you type your password, Google asks for your FIDO2 hardware key challenge tied strictly to RP ID <code>google.com</code>.'
         },
         {
-          phaseId: 3,
-          stage: 'Link 3',
-          title: 'Phone number hijack',
-          desc: 'Attackers swap or port your SIM to intercept SMS resets for banks and services.'
+          push: '<strong>3. Number matches:</strong> The proxy displays <strong>47</strong> on screen. Your real phone buzzes with <strong>47</strong>. Everything looks genuine, so you tap <strong>47</strong>.',
+          fido: '<strong>3. Cryptographic origin check:</strong> Your browser passes the <em>real address-bar origin</em> (<code>accounts-verify.example</code>) to your hardware key. The key finds zero matching credential and refuses to sign.'
         },
         {
-          phaseId: 4,
-          stage: 'Link 4',
-          title: 'Cross-account cascade',
-          desc: 'One compromised inbox unlocks every SSO-linked service and password-reset target.'
+          push: '<strong>4. Session cookie stolen:</strong> Google returns a live authenticated session cookie through the proxy. The attacker takes over immediately—no password needed again.',
+          fido: '<strong>4. Attack dead on arrival:</strong> No signature is produced, no session cookie is ever issued, and the proxy gets nothing usable.'
         }
       ];
 
@@ -2707,8 +2016,8 @@
             'Wait 30 seconds and request an SMS code instead.'
           ],
           correctIndex: 1,
-          explanationOk: 'Exactly right. Number-matching push prompts prove only that the real login page and the phishing proxy are talking in real time. A physical FIDO2 hardware key checks the actual browser origin cryptographically: seeing accounts-signin-check.example instead of accounts.google.com, the key flatly refuses to sign.',
-          explanationBad: 'Both tapping 47 and entering an SMS code hand the attacker a live authenticated session cookie. The phishing proxy sits in the middle and relays matching numbers and SMS codes in milliseconds. Only domain-bound FIDO2 hardware keys refuse spoofed domains.',
+          explanationOk: 'Exactly right. Number-matching push prompts prove only that the real login page and the phishing proxy are talking in real time. A physical FIDO2 hardware key checks the actual browser origin cryptographically and refuses to sign on a spoofed domain.',
+          explanationBad: 'Both tapping 47 and entering an SMS code hand the attacker a live authenticated session cookie. Only domain-bound FIDO2 hardware keys refuse spoofed domains.',
           relatedStep: 1
         },
         {
@@ -2719,7 +2028,7 @@
           headerLeft: 'Your setup: 2 YubiKeys registered + SMS still enabled as backup',
           headerRight: 'Attack attempt in progress',
           body: [
-            'You bought two FIDO2 hardware keys and registered both on your Google Account—great! However, you left your phone number enabled for SMS codes and kept standard push prompts active.',
+            'You bought two FIDO2 hardware keys and registered both on your Google Account. However, you left your phone number enabled for SMS codes and kept standard push prompts active.',
             'An attacker tricks you on a phishing proxy, clicks <strong>"Try another way"</strong> on the sign-in screen, skips the security key prompt, and triggers an SMS code or phone prompt instead.'
           ],
           urlPreview: 'Fallback selected by attacker: "Get a verification code by text message" or "Tap Yes on phone"',
@@ -2789,6 +2098,8 @@
             id: 12,
             pillar: 4,
             priority: 'Critical',
+            minutes: 5,
+            needsHardwareKey: false,
             title: 'Revoke unnecessary OAuth apps and unlink "Sign in with Google"',
             summary: 'Remove stale third-party permissions and move sensitive accounts onto standalone logins.',
             menuPath: 'Google Account > Security > Your connections to third-party apps & services',
@@ -2806,6 +2117,8 @@
             id: 13,
             pillar: 4,
             priority: 'High',
+            minutes: 5,
+            needsHardwareKey: false,
             title: 'Separate public email addresses from your core login identity',
             summary: 'Keep your primary Google Account address private and use masked aliases for public contact and sign-ups.',
             menuPath: 'Alias provider: SimpleLogin, Fastmail Masked Email, Cloudflare Email Routing, addy.io, or iCloud Hide My Email',
@@ -2822,22 +2135,26 @@
             id: 14,
             pillar: 4,
             priority: 'High',
+            minutes: 5,
+            needsHardwareKey: false,
             title: 'Verify your independent password manager has zero Google dependency',
             summary: 'Ensure your vault uses its own master password, hardware key 2FA, and offline emergency recovery.',
             menuPath: 'Password Manager (Bitwarden / 1Password / Proton Pass / KeePassXC) > Account & Emergency Kit',
             details: [
               'Check that your password manager login email, 2FA, and recovery path do <strong>not</strong> depend on accessing your Gmail inbox first.',
-              'Register both FIDO2 hardware security keys on your password manager as well.',
+              'Register both FIDO2 hardware security keys on your password manager once they arrive.',
               'Print your vault\'s Emergency Kit or recovery key (storing any master password hint separately) alongside your Offline Paper Recovery Sheet.'
             ],
             blocks: 'Circular lockouts where losing Google access also locks you out of your password vault.',
             links: [],
-            notePlaceholder: 'Example: Vault secured with both keys; Emergency Kit printed offline'
+            notePlaceholder: 'Example: Vault secured independently; Emergency Kit printed offline'
           },
           {
             id: 15,
             pillar: 4,
             priority: 'Recommended',
+            minutes: 2,
+            needsHardwareKey: false,
             title: 'Use a strict bookmark-only and zero-OAuth-by-email rule',
             summary: 'Never sign in or grant dashboard permissions by following a link inside an email or message.',
             menuPath: 'Browser Bookmarks Bar > myaccount.google.com, studio.youtube.com, banks, registrars',
@@ -2857,6 +2174,8 @@
             id: 16,
             pillar: 4,
             priority: 'Critical',
+            minutes: 10,
+            needsHardwareKey: false,
             workspaceExtra: true,
             title: 'Separate Super Admin / Brand Account Owner from your daily inbox',
             summary: 'Never read sponsor emails or browse the web while signed into a Workspace Super Admin or YouTube Brand Account Owner.',
@@ -2883,6 +2202,8 @@
                 id: 1,
                 pillar: 1,
                 priority: 'Critical',
+                minutes: 5,
+                needsHardwareKey: false,
                 hasKeyHelper: true,
                 title: 'Acquire at least two FIDO2 hardware security keys',
                 summary: 'Carry one key daily and lock a second key strictly offline as a physical backup.',
@@ -2895,12 +2216,15 @@
                 ],
                 blocks: 'Real-time AiTM phishing proxies, lookalike sign-in pages, and phone-wipe authentication loss.',
                 links: [],
-                notePlaceholder: 'Example: Daily USB-C key on keychain; backup key in home safe'
+                notePlaceholder: 'Example: Ordered 2 USB-C + NFC keys on [date]'
               },
               {
                 id: 2,
                 pillar: 1,
                 priority: 'Critical',
+                minutes: 5,
+                needsHardwareKey: true,
+                hasLiveKeyTest: true,
                 title: 'Register both physical keys on your Google Account',
                 summary: 'Enroll both keys under Passkeys and security keys and give each one a clear label.',
                 menuPath: 'Google Account > Security > How you sign in to Google > Passkeys and security keys',
@@ -2920,6 +2244,8 @@
                 id: 3,
                 pillar: 1,
                 priority: 'Critical',
+                minutes: 4,
+                needsHardwareKey: true,
                 title: isAPP
                   ? 'Enroll in the Advanced Protection Program using your hardware keys'
                   : 'Remove weak SMS and voice fallbacks from 2-Step Verification',
@@ -2958,6 +2284,8 @@
                 id: 4,
                 pillar: 1,
                 priority: 'High',
+                minutes: 2,
+                needsHardwareKey: true,
                 title: 'Test your offline backup key in a private browser window',
                 summary: 'Prove you can sign in using only your backup hardware key without touching your phone.',
                 menuPath: 'New Private / Incognito Window > accounts.google.com > Sign in with backup key',
@@ -2981,6 +2309,8 @@
                 id: 5,
                 pillar: 2,
                 priority: 'Critical',
+                minutes: 4,
+                needsHardwareKey: false,
                 title: isAPP
                   ? 'Document offline hardware-key backup locations (Advanced Protection mode)'
                   : 'Generate and print your 10 single-use 8-digit backup codes',
@@ -3012,6 +2342,8 @@
                 id: 6,
                 pillar: 2,
                 priority: 'Critical',
+                minutes: 5,
+                needsHardwareKey: false,
                 title: 'Set an isolated recovery email on a separate provider',
                 summary: 'Point Google account recovery to a non-Google mailbox protected by its own unique password and hardware keys.',
                 menuPath: 'Google Account > Personal info / Security > Recovery email',
@@ -3032,6 +2364,8 @@
                 id: 7,
                 pillar: 2,
                 priority: state.androidUser ? 'Critical' : 'Recommended',
+                minutes: 4,
+                needsHardwareKey: false,
                 highlightAndroid: state.androidUser,
                 title: state.androidUser
                   ? 'Audit Android Find Hub remote-wipe exposure'
@@ -3063,6 +2397,8 @@
                 id: 8,
                 pillar: 2,
                 priority: 'High',
+                minutes: 2,
+                needsHardwareKey: false,
                 title: 'Audit signed-in devices and revoke stale sessions',
                 summary: 'Sign out old laptops, retired phones, work computers, and unrecognized browsers.',
                 menuPath: 'Google Account > Security > Your devices > Manage all devices',
@@ -3088,6 +2424,8 @@
                 id: 9,
                 pillar: 3,
                 priority: 'Critical',
+                minutes: 4,
+                needsHardwareKey: false,
                 hasCarrierScript: true,
                 title: carrierInfo.step9Title,
                 summary: `Turn on both SIM-change protection and unauthorized port-out blocking for ${carrierInfo.name}.`,
@@ -3104,6 +2442,8 @@
                 id: 10,
                 pillar: 3,
                 priority: 'High',
+                minutes: 3,
+                needsHardwareKey: false,
                 title: 'Set a unique, non-sequential carrier Account PIN',
                 summary: 'Replace default or guessable PINs (birth years, ZIP codes, last 4 of SSN) with a random passcode.',
                 menuPath: `${carrierInfo.name} App or Account Security > Account PIN / Passcode`,
@@ -3120,6 +2460,8 @@
                 id: 11,
                 pillar: 3,
                 priority: 'High',
+                minutes: 10,
+                needsHardwareKey: false,
                 title: 'Move high-value financial and domain accounts off SMS 2FA',
                 summary: 'Switch banks, brokerages, crypto accounts, and domain registrars to hardware keys or TOTP apps.',
                 menuPath: 'Each institution\'s Security / 2FA settings > Hardware Security Key or Authenticator App',
@@ -3144,8 +2486,101 @@
       }
 
       // =====================================================================
-      // HARDWARE KEY CONNECTOR RECOMMENDATION ENGINE (STEP 1)
+      // LIVE NON-DESTRUCTIVE LOCAL WEBAUTHN HARDWARE KEY TESTER (STEP 2)
       // =====================================================================
+      async function runLocalKeyRegistrationTest() {
+        if (!window.isSecureContext || typeof window.PublicKeyCredential === 'undefined' || !navigator.credentials) {
+          keyTestLog = {
+            kind: 'warn',
+            msg: 'Physical key testing requires HTTPS in a WebAuthn browser. Open https://eric-rolph.github.io/account-hardening-playbook/ in Chrome, Firefox, Edge, or Safari to test your physical key.'
+          };
+          renderAll();
+          return;
+        }
+        try {
+          keyTestLog = { kind: 'warn', msg: 'Waiting for physical key… Plug in your USB key or hold it to your phone\'s NFC reader, then tap it.' };
+          renderAll();
+
+          const challenge = new Uint8Array(32);
+          const userId = new Uint8Array(16);
+          crypto.getRandomValues(challenge);
+          crypto.getRandomValues(userId);
+
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              rp: { name: 'Account Hardening Playbook (Local Test)', id: location.hostname },
+              user: { id: userId, name: 'local-test', displayName: 'Local Hardware Key Test' },
+              challenge,
+              pubKeyCredParams: [
+                { type: 'public-key', alg: -7 },
+                { type: 'public-key', alg: -257 }
+              ],
+              authenticatorSelection: {
+                authenticatorAttachment: 'cross-platform',
+                residentKey: 'discouraged',
+                userVerification: 'discouraged'
+              },
+              timeout: 60000,
+              attestation: 'none'
+            }
+          });
+
+          if (cred && cred.rawId) {
+            ephemeralCredId = new Uint8Array(cred.rawId);
+            const transports = cred.response && typeof cred.response.getTransports === 'function'
+              ? cred.response.getTransports().join(', ')
+              : 'detected';
+            keyTestLog = {
+              kind: 'ok',
+              msg: `Hardware key responded cleanly! Transport: ${transports || 'USB/NFC'}. Zero passkey slots were consumed (non-resident test) and nothing was transmitted. Now click "Test Sign-In Tap" to confirm verification too.`
+            };
+          } else {
+            keyTestLog = { kind: 'warn', msg: 'No credential was returned. Try again with your physical key connected.' };
+          }
+        } catch (err) {
+          keyTestLog = {
+            kind: 'err',
+            msg: `Test did not complete (${err && err.name ? err.name : 'Error'}). Ensure a physical FIDO2 key is plugged in or tapped on NFC (not Windows Hello/Touch ID) and try again.`
+          };
+        }
+        renderAll();
+      }
+
+      async function runLocalKeyAssertionTest() {
+        if (!ephemeralCredId) return;
+        try {
+          keyTestLog = { kind: 'warn', msg: 'Waiting for sign-in tap… Touch your physical key again to verify cryptographic assertion.' };
+          renderAll();
+
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              rpId: location.hostname,
+              allowCredentials: [{ type: 'public-key', id: ephemeralCredId }],
+              userVerification: 'discouraged',
+              timeout: 60000
+            }
+          });
+
+          if (assertion && assertion.response && assertion.response.signature) {
+            ephemeralCredId = null;
+            keyTestLog = {
+              kind: 'ok',
+              msg: 'Full round-trip PASSED! Your physical FIDO2 key both registered and signed a domain-bound challenge locally, and the throwaway test ID has been wiped from memory. You are ready to enroll it on myaccount.google.com.'
+            };
+          }
+        } catch (err) {
+          keyTestLog = {
+            kind: 'err',
+            msg: `Sign-in verification did not complete (${err && err.name ? err.name : 'Error'}). Tap the same physical key you used in step 1.`
+          };
+        }
+        renderAll();
+      }
+
       function buildKeyHelperHtml() {
         const d = state.keyDevices;
         const recs = [];
@@ -3159,12 +2594,7 @@
         if (d.lightning) {
           recs.push('For an older Lightning iPhone, <strong>NFC tap works directly</strong> on iPhone 7 and newer—you do not need a specialty Lightning key unless your phone\'s NFC reader is damaged.');
         }
-        recs.push('<strong>Budget tip:</strong> FIDO2-only keys (~$25–$30 each) give the exact same anti-phishing protection for Google Accounts as ~$55+ multi-protocol keys (which mainly add GPG/smart-card/OATH features).');
-
-        const webauthnSupported = typeof window.PublicKeyCredential !== 'undefined';
-        const capHtml = webauthnSupported
-          ? '<span class="webauthn-pill supported">Browser check: WebAuthn / FIDO2 hardware keys supported here</span>'
-          : '<span class="webauthn-pill unsupported">Browser check: WebAuthn not detected (use Chrome, Firefox, Edge, or Safari to register keys)</span>';
+        recs.push('<strong>Budget tip:</strong> FIDO2-only keys (~$25–$30 each) give the exact same anti-phishing protection for Google Accounts as ~$55+ multi-protocol keys.');
 
         return `
           <div class="helper-box">
@@ -3176,106 +2606,77 @@
               <button type="button" class="chip-toggle" data-key-dev="lightning" aria-pressed="${d.lightning}">Older Lightning iPhone</button>
             </div>
             <p class="helper-result">${recs.join(' ')}</p>
-            ${capHtml}
+          </div>
+        `;
+      }
+
+      function buildLiveKeyTesterHtml() {
+        const canRun = window.isSecureContext && typeof window.PublicKeyCredential !== 'undefined';
+        const logHtml = keyTestLog
+          ? `<div class="key-test-log ${keyTestLog.kind}">${escapeHtml(keyTestLog.msg)}</div>`
+          : '';
+        return `
+          <div class="helper-box">
+            <h4 class="helper-title">Test your physical FIDO2 key locally (zero storage, zero slots used)</h4>
+            <p class="helper-result">
+              Confirm your USB port or phone NFC talks directly to a physical hardware key before touching your Google Account. Runs an ephemeral <code>cross-platform</code> non-resident WebAuthn check strictly in browser memory.
+            </p>
+            <div class="key-tester-bar">
+              <button type="button" class="btn btn-sm btn-primary" data-key-test="create">${canRun ? '1. Test Key Tap' : 'Check Browser Support'}</button>
+              <button type="button" class="btn btn-sm btn-ok" data-key-test="get" ${ephemeralCredId ? '' : 'disabled'}>2. Test Sign-In Tap</button>
+              <span style="font-size: 0.78rem; color: var(--ink-muted);">
+                ${canRun ? 'WebAuthn ready on this HTTPS page' : 'Open over HTTPS to run live tap test'}
+              </span>
+            </div>
+            ${logHtml}
           </div>
         `;
       }
 
       // =====================================================================
-      // LOCKOUT & CIRCULAR DEPENDENCY AUDITOR ENGINE
+      // LOCKOUT AUDITOR + LIVE SVG BLAST-RADIUS TOPOLOGY RENDERER
       // =====================================================================
       function evaluateAuditor() {
         const a = state.auditor;
         const loops = [];
         const fixes = [];
 
-        // Detect circular dependencies explicitly
         if (a.recoveryEmail === 'circular') {
-          loops.push({
-            text: 'Circular recovery loop: your isolated recovery email points back to Gmail. If Gmail is compromised, an attacker can reset the recovery mailbox too.',
-            stepId: 6
-          });
+          loops.push({ text: 'Circular recovery loop: your non-Google recovery email points back to Gmail. If Gmail is compromised, an attacker can reset the recovery mailbox too.', stepId: 6 });
         }
         if (a.vault === 'independent_loop') {
-          loops.push({
-            text: 'Circular password-manager dependency: your vault relies on Gmail for login or recovery. Losing Google access locks you out of your own passwords.',
-            stepId: 14
-          });
+          loops.push({ text: 'Circular password-manager dependency: your vault relies on Gmail for login or recovery. Losing Google access locks you out of your own passwords.', stepId: 14 });
         }
         if (a.carrier === 'fi_early') {
-          loops.push({
-            text: 'Google Fi lockout loop: Fi Number Lock is active before offline Google recovery is ready. Losing Google access can trap your phone number from porting out.',
-            stepId: 9
-          });
+          loops.push({ text: 'Google Fi lockout loop: Fi Number Lock is active before offline Google recovery is ready. Losing Google access can trap your phone number from porting out.', stepId: 9 });
         }
         if (a.keys === 'one') {
-          loops.push({
-            text: 'Single-key lockout risk: registering only one hardware key leaves zero physical redundancy if that key is lost or broken.',
-            stepId: 1
-          });
+          loops.push({ text: 'Single-key lockout risk: registering only one hardware key leaves zero physical redundancy if that key is lost or broken.', stepId: 1 });
         }
 
-        // Disaster 1: AiTM Phishing Link + Push Prompt
-        let d1;
-        if (a.keys === 'two_split' || a.keys === 'two_same' || a.keys === 'one') {
-          d1 = {
-            name: 'Disaster 1: Real-time AiTM phishing link',
-            status: 'pass',
-            verdict: 'Resisted',
-            detail: 'Physical FIDO2 keys refuse to sign on spoofed domains. Make sure weak SMS/push fallbacks are removed in Step 3.'
-          };
-        } else {
-          d1 = {
-            name: 'Disaster 1: Real-time AiTM phishing link',
-            status: 'fail',
-            verdict: 'Compromised',
-            detail: 'Without FIDO2 hardware keys, a live phishing proxy can capture your password and phone number-matching prompt in real time.'
-          };
-          fixes.push({ text: 'Acquire & register 2 FIDO2 hardware keys', stepId: 1 });
-        }
+        let d1 = (a.keys === 'two_split' || a.keys === 'two_same' || a.keys === 'one')
+          ? { name: 'Disaster 1: Real-time AiTM phishing link', status: 'pass', verdict: 'Resisted', detail: 'Physical FIDO2 keys refuse to sign on spoofed domains. Ensure weak SMS/push fallbacks are locked down in Step 3.' }
+          : { name: 'Disaster 1: Real-time AiTM phishing link', status: 'fail', verdict: 'Compromised', detail: 'Without FIDO2 hardware keys, a live phishing proxy captures your password and phone number-matching prompt in real time.' };
+        if (d1.status !== 'pass') fixes.push({ text: 'Acquire & register 2 FIDO2 hardware keys', stepId: 1 });
 
-        // Disaster 2: Lost or Remotely Wiped Android Phone
         let d2;
         if (a.vault === 'independent_clean' && a.backupCodes === 'offline_paper' && (a.keys === 'two_split' || a.keys === 'two_same')) {
-          d2 = {
-            name: 'Disaster 2: Phone lost or remotely wiped',
-            status: 'pass',
-            verdict: 'Recoverable',
-            detail: 'Your hardware keys, independent vault, and offline paper sheet let you sign in on a fresh device even if your phone is erased.'
-          };
+          d2 = { name: 'Disaster 2: Phone lost or remotely wiped', status: 'pass', verdict: 'Recoverable', detail: 'Your hardware keys, independent vault, and offline paper sheet let you sign in on a fresh device even if your phone is erased.' };
         } else if (a.vault === 'phone_or_chrome' || a.backupCodes === 'cloud_or_none') {
-          d2 = {
-            name: 'Disaster 2: Phone lost or remotely wiped',
-            status: 'fail',
-            verdict: 'Lockout risk',
-            detail: 'Device-bound authenticators or cloud-stored backup codes vanish if a phone is wiped or stolen. Move recovery records offline and decouple 2FA.'
-          };
+          d2 = { name: 'Disaster 2: Phone lost or remotely wiped', status: 'fail', verdict: 'Lockout risk', detail: 'Device-bound authenticators or cloud-stored backup codes vanish if a phone is wiped or stolen. Move recovery records offline and decouple 2FA.' };
           if (a.backupCodes === 'cloud_or_none') fixes.push({ text: 'Create offline paper recovery records', stepId: 5 });
           if (a.vault === 'phone_or_chrome') fixes.push({ text: 'Decouple 2FA from your phone & Google', stepId: 7 });
         } else {
-          d2 = {
-            name: 'Disaster 2: Phone lost or remotely wiped',
-            status: 'warn',
-            verdict: 'Partial gap',
-            detail: 'Your recovery is mostly decoupled, but fixing remaining circular loops or single-key limits will make it resilient.'
-          };
+          d2 = { name: 'Disaster 2: Phone lost or remotely wiped', status: 'warn', verdict: 'Partial gap', detail: 'Your recovery is mostly decoupled, but fixing remaining circular loops or single-key limits will make it resilient.' };
           fixes.push({ text: 'Remove circular recovery dependencies', stepId: 14 });
         }
 
-        // Disaster 3: Carrier SIM Swap / Port-Out
         let d3;
         if (a.carrier === 'locked' && a.sso === 'separated') {
-          d3 = {
-            name: 'Disaster 3: Carrier SIM swap or port-out',
-            status: 'pass',
-            verdict: 'Contained',
-            detail: 'SIM/port locks block unauthorized transfers, and moving critical accounts off SMS prevents secondary financial damage.'
-          };
+          d3 = { name: 'Disaster 3: Carrier SIM swap or port-out', status: 'pass', verdict: 'Contained', detail: 'SIM/port locks block unauthorized transfers, and moving critical accounts off SMS prevents secondary financial damage.' };
         } else if (a.carrier === 'locked' || a.sso === 'mixed') {
           d3 = {
-            name: 'Disaster 3: Carrier SIM swap or port-out',
-            status: 'warn',
-            verdict: 'Partial gap',
+            name: 'Disaster 3: Carrier SIM swap or port-out', status: 'warn', verdict: 'Partial gap',
             detail: a.carrier === 'locked'
               ? 'Carrier locks are on, but remaining SMS-based or SSO-linked accounts still carry blast-radius exposure.'
               : 'Enable carrier SIM/port-out locks and finish migrating sensitive services off SMS and Google SSO.'
@@ -3283,44 +2684,22 @@
           if (a.carrier !== 'locked') fixes.push({ text: 'Enable carrier SIM & port-out locks', stepId: 9 });
           if (a.sso !== 'separated') fixes.push({ text: 'Move sensitive accounts off SSO & SMS', stepId: 12 });
         } else {
-          d3 = {
-            name: 'Disaster 3: Carrier SIM swap or port-out',
-            status: 'fail',
-            verdict: 'Exposed',
-            detail: 'An unlocked carrier line plus SMS/SSO-linked banking or domain accounts lets a SIM swapper reset critical services quickly.'
-          };
+          d3 = { name: 'Disaster 3: Carrier SIM swap or port-out', status: 'fail', verdict: 'Exposed', detail: 'An unlocked carrier line plus SMS/SSO-linked banking or domain accounts lets a SIM swapper reset critical services quickly.' };
           fixes.push({ text: 'Enable carrier SIM & port-out locks', stepId: 9 });
           fixes.push({ text: 'Move banks & domains off SMS 2FA', stepId: 11 });
         }
 
-        // Disaster 4: Primary Key Lost / House Fire / Travel Theft
         let d4;
         if (a.keys === 'two_split' && a.recoveryEmail === 'isolated' && a.backupCodes === 'offline_paper') {
-          d4 = {
-            name: 'Disaster 4: Primary key lost or travel theft',
-            status: 'pass',
-            verdict: 'Recoverable',
-            detail: 'A physically separated backup key plus an isolated non-Google recovery inbox keeps you in control.'
-          };
+          d4 = { name: 'Disaster 4: Primary key lost or travel theft', status: 'pass', verdict: 'Recoverable', detail: 'A physically separated backup key plus an isolated non-Google recovery inbox keeps you in control.' };
         } else if (a.keys === 'two_same') {
-          d4 = {
-            name: 'Disaster 4: Primary key lost or travel theft',
-            status: 'warn',
-            verdict: 'Single location',
-            detail: 'Both hardware keys live in the same spot—a single lost bag or house fire takes out both. Move Key 2 to a separate safe location.'
-          };
+          d4 = { name: 'Disaster 4: Primary key lost or travel theft', status: 'warn', verdict: 'Single location', detail: 'Both hardware keys live in the same spot—a single lost bag or house fire takes out both. Move Key 2 to a separate safe location.' };
           fixes.push({ text: 'Separate Key 2 into offline storage', stepId: 1 });
         } else {
-          d4 = {
-            name: 'Disaster 4: Primary key lost or travel theft',
-            status: 'fail',
-            verdict: 'Lockout risk',
-            detail: 'Without a physically separate backup hardware key and an isolated non-Google recovery email, losing your daily device or key risks permanent lockout.'
-          };
+          d4 = { name: 'Disaster 4: Primary key lost or travel theft', status: 'fail', verdict: 'Lockout risk', detail: 'Without a physically separate backup hardware key and an isolated non-Google recovery email, losing your daily device or key risks permanent lockout.' };
           if (a.recoveryEmail !== 'isolated') fixes.push({ text: 'Set isolated non-Google recovery email', stepId: 6 });
         }
 
-        // Deduplicate fixes & keep top 3
         const seen = new Set();
         const topFixes = [];
         for (const f of [...loops.map(l => ({ text: l.text.split(':')[0], stepId: l.stepId })), ...fixes]) {
@@ -3334,6 +2713,136 @@
         const disasters = [d1, d2, d3, d4];
         const riskCount = disasters.filter(d => d.status !== 'pass').length + loops.length;
         return { disasters, loops, topFixes, riskCount };
+      }
+
+      function renderTopologySvg() {
+        const a = state.auditor;
+        const sim = topoSimMode;
+
+        // Compute per-node status under current simulation mode ('safe' | 'warn' | 'hit')
+        const st = {
+          keys: a.keys === 'two_split' ? 'safe' : (a.keys === 'none' ? 'hit' : 'warn'),
+          google: a.keys === 'none' ? 'warn' : 'safe',
+          phone: a.vault === 'phone_or_chrome' ? 'warn' : 'safe',
+          recovery: a.recoveryEmail === 'isolated' ? 'safe' : 'hit',
+          vault: a.vault === 'independent_clean' ? 'safe' : 'hit',
+          paper: a.backupCodes === 'offline_paper' ? 'safe' : 'hit',
+          carrier: a.carrier === 'locked' ? 'safe' : 'hit',
+          banks: a.sso === 'separated' ? 'safe' : (a.sso === 'mixed' ? 'warn' : 'hit')
+        };
+
+        let caption = 'Green nodes are isolated and resilient. Dashed crimson connectors show blast-radius pathways or circular lockout loops. Click a simulation button above to stress-test your architecture.';
+
+        if (sim === 'hijack') {
+          st.google = 'hit';
+          if (a.vault === 'phone_or_chrome') st.phone = 'hit';
+          if (a.recoveryEmail !== 'isolated') st.recovery = 'hit';
+          if (a.vault !== 'independent_clean') st.vault = 'hit';
+          if (a.backupCodes !== 'offline_paper') st.paper = 'hit';
+          if (a.carrier === 'fi_early') st.carrier = 'hit';
+          if (a.sso !== 'separated') st.banks = 'hit';
+          const survives = a.recoveryEmail === 'isolated' && a.vault === 'independent_clean' && a.backupCodes === 'offline_paper' && a.sso === 'separated';
+          caption = survives
+            ? 'Simulation (Account hijacked): Blast radius is strictly contained! Isolated recovery email, offline paper sheet, independent vault, and standalone bank logins stay green.'
+            : 'Simulation (Account hijacked): Red nodes show everything an attacker can wipe, lock, or pivot into from one hijacked Google session.';
+        } else if (sim === 'phone') {
+          st.phone = 'hit';
+          if (a.keys === 'none') st.google = 'hit';
+          if (a.vault === 'phone_or_chrome') st.vault = 'hit';
+          if (a.backupCodes !== 'offline_paper') st.paper = 'hit';
+          const survives = (a.keys === 'two_split' || a.keys === 'two_same') && a.vault === 'independent_clean' && a.backupCodes === 'offline_paper';
+          caption = survives
+            ? 'Simulation (Phone wiped/lost): You survive cleanly! Physical hardware keys, offline paper recovery, and your independent password vault let you sign back in from any computer.'
+            : 'Simulation (Phone wiped/lost): Losing or remotely wiping your phone knocks out red nodes—leaving a severe lockout risk until keys, vault, and paper recovery are decoupled.';
+        } else if (sim === 'simswap') {
+          if (a.carrier !== 'locked') {
+            st.carrier = 'hit';
+            if (a.sso !== 'separated') st.banks = 'hit';
+            if (a.keys === 'none') st.google = 'hit';
+            caption = 'Simulation (SIM swap): Without carrier locks, an attacker hijacks your phone number and pivots straight into SMS-protected banks or recovery flows.';
+          } else {
+            st.carrier = 'safe';
+            caption = 'Simulation (SIM swap): Carrier SIM-change and port-out locks block the transfer at the carrier boundary.';
+          }
+        }
+
+        const isDark = state.theme === 'dark';
+        const palette = {
+          safe: { fill: isDark ? '#112e24' : '#e6f5ee', stroke: isDark ? '#34c385' : '#13734b', text: isDark ? '#34c385' : '#13734b' },
+          warn: { fill: isDark ? '#302412' : '#fef3e2', stroke: isDark ? '#f0a83e' : '#9a4708', text: isDark ? '#f0a83e' : '#9a4708' },
+          hit:  { fill: isDark ? '#331719' : '#fdeceb', stroke: isDark ? '#f46a60' : '#b42318', text: isDark ? '#f46a60' : '#b42318' }
+        };
+        const inkMain = isDark ? '#e8eff8' : '#102033';
+        const inkSub = isDark ? '#8fa3bc' : '#5d7088';
+        const edgeSafe = isDark ? '#34c385' : '#13734b';
+        const edgeRisk = isDark ? '#f46a60' : '#b42318';
+        const edgeNeutral = isDark ? '#4a607a' : '#94a3b8';
+
+        const nodeBox = (x, y, w, h, key, title, sub) => {
+          const p = palette[st[key]];
+          return `
+            <g>
+              <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${p.fill}" stroke="${p.stroke}" stroke-width="2" />
+              <text x="${x + 12}" y="${y + 22}" font-size="12.5" font-weight="700" fill="${inkMain}">${escapeHtml(title)}</text>
+              <text x="${x + 12}" y="${y + 39}" font-size="10.5" font-weight="600" fill="${p.text}">${escapeHtml(sub)}</text>
+            </g>
+          `;
+        };
+
+        const edgeBg = isDark ? '#1a2637' : '#edf1f6';
+        const edge = (x1, y1, x2, y2, risky, label) => {
+          const color = risky ? edgeRisk : (sim === 'normal' ? edgeNeutral : edgeSafe);
+          const dash = risky ? 'stroke-dasharray="6 4"' : '';
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          const pillW = label ? Math.max(46, label.length * 6.2 + 12) : 0;
+          return `
+            <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${risky ? 2.4 : 1.7}" ${dash} />
+            ${label ? `<rect x="${mx - pillW / 2}" y="${my - 9}" width="${pillW}" height="17" rx="4" fill="${edgeBg}" stroke="${color}" stroke-width="0.9" /><text x="${mx}" y="${my + 3}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${risky ? edgeRisk : inkSub}">${escapeHtml(label)}</text>` : ''}
+          `;
+        };
+
+        const keySub = a.keys === 'two_split' ? '2+ keys (split)' : a.keys === 'two_same' ? '2 keys (same spot)' : a.keys === 'one' ? '1 key only!' : 'None (push/SMS)';
+        const recSub = a.recoveryEmail === 'isolated' ? 'Isolated provider' : a.recoveryEmail === 'circular' ? 'LOOP -> Gmail!' : 'Gmail or none!';
+        const vaultSub = a.vault === 'independent_clean' ? 'Independent vault' : a.vault === 'independent_loop' ? 'LOOP -> Gmail!' : 'Phone / Chrome!';
+        const paperSub = a.backupCodes === 'offline_paper' ? 'Paper in safe' : 'Cloud / none!';
+        const carSub = a.carrier === 'locked' ? 'SIM + port locked' : a.carrier === 'fi_early' ? 'Fi lock LOOP!' : 'Unlocked line!';
+        const bankSub = a.sso === 'separated' ? 'Standalone + 2FA' : a.sso === 'mixed' ? 'Mixed SSO/SMS' : 'Google SSO / SMS!';
+
+        const svg = `
+          <svg class="topo-svg" viewBox="0 0 820 300" role="img" aria-label="Identity topology and blast radius graph">
+            <!-- Edges -->
+            ${edge(178, 52, 315, 132, a.keys === 'none', a.keys === 'none' ? 'Phishable' : 'FIDO2')}
+            ${edge(178, 150, 315, 150, a.recoveryEmail !== 'isolated', a.recoveryEmail === 'circular' ? 'LOOP!' : '')}
+            ${edge(178, 248, 315, 168, a.backupCodes !== 'offline_paper', a.backupCodes !== 'offline_paper' ? 'In cloud!' : 'Offline')}
+            ${edge(485, 128, 635, 52, a.vault === 'phone_or_chrome', a.vault === 'phone_or_chrome' ? 'Find Hub wipe!' : 'Decoupled')}
+            ${edge(485, 150, 635, 150, a.vault !== 'independent_clean', a.vault === 'independent_loop' ? 'LOOP!' : '')}
+            ${edge(485, 172, 635, 248, a.sso !== 'separated', a.sso !== 'separated' ? 'SSO blast!' : 'Isolated')}
+            ${edge(400, 182, 400, 232, a.carrier !== 'locked', a.carrier === 'fi_early' ? 'Fi LOOP!' : (a.carrier === 'unlocked' ? 'SIM risk' : 'Locked'))}
+            ${edge(485, 260, 635, 260, a.carrier !== 'locked' && a.sso !== 'separated', (a.carrier !== 'locked' && a.sso !== 'separated') ? 'SMS reset' : '')}
+
+            <!-- Left Column: Auth & Offline Recovery -->
+            ${nodeBox(18, 24, 160, 54, 'keys', 'Hardware Keys', keySub)}
+            ${nodeBox(18, 123, 160, 54, 'recovery', 'Recovery Email', recSub)}
+            ${nodeBox(18, 222, 160, 54, 'paper', 'Offline Paper Safe', paperSub)}
+
+            <!-- Center Hub: Google Account & Mobile Carrier -->
+            ${nodeBox(315, 120, 170, 62, 'google', 'Google Account', sim === 'hijack' ? 'COMPROMISED' : (a.keys === 'none' ? 'Push/SMS exposed' : 'FIDO2 protected'))}
+            ${nodeBox(315, 232, 170, 54, 'carrier', 'Mobile Carrier', carSub)}
+
+            <!-- Right Column: Devices, Vault & Linked Services -->
+            ${nodeBox(635, 24, 168, 54, 'phone', 'Phone (Find Hub)', sim === 'phone' ? 'WIPED / LOST' : (a.vault === 'phone_or_chrome' ? 'Holds local 2FA!' : 'No sole 2FA'))}
+            ${nodeBox(635, 123, 168, 54, 'vault', 'Password Vault', vaultSub)}
+            ${nodeBox(635, 222, 168, 54, 'banks', 'Banks & Domains', bankSub)}
+          </svg>
+        `;
+
+        document.getElementById('topo-svg-wrap').innerHTML = svg;
+        document.getElementById('topo-caption').textContent = caption;
+        document.querySelectorAll('#topo-sim-bar [data-topo-sim]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.topoSim === topoSimMode));
+          btn.className = 'btn btn-sm' + (btn.dataset.topoSim === topoSimMode ? ' btn-primary' : '');
+        });
       }
 
       // =====================================================================
@@ -3361,19 +2870,12 @@
           const steps = allSteps.filter(s => s.pillar === link.phaseId);
           const done = steps.filter(s => !!state.completed[s.id]).length;
           const pct = Math.round((done / steps.length) * 100);
-          let status = 'exposed';
-          let statusText = 'Exposed';
-          let fillColor = 'var(--danger)';
+          let status = 'exposed', statusText = 'Exposed', fillColor = 'var(--danger)';
 
           if (done === steps.length) {
-            status = 'blocked';
-            statusText = 'Blocked';
-            fillColor = 'var(--ok)';
-            blockedLinks++;
+            status = 'blocked'; statusText = 'Blocked'; fillColor = 'var(--ok)'; blockedLinks++;
           } else if (done > 0) {
-            status = 'partial';
-            statusText = 'In progress';
-            fillColor = 'var(--warn)';
+            status = 'partial'; statusText = 'In progress'; fillColor = 'var(--warn)';
           }
 
           return `
@@ -3396,7 +2898,6 @@
         }).join('');
 
         document.getElementById('chain-summary').textContent = `${blockedLinks} of 4 attack links blocked`;
-        return blockedLinks;
       }
 
       function updateNavAndViews(allSteps) {
@@ -3422,10 +2923,9 @@
         triageBadge.className = 'view-tab-count' + (triageDoneCount === 6 ? ' count-ok' : '');
 
         document.querySelectorAll('.view-tab').forEach(btn => {
-          const active = btn.dataset.view === state.view;
-          btn.setAttribute('aria-selected', String(active));
+          btn.setAttribute('aria-selected', String(btn.dataset.view === state.view));
         });
-        ['checklist', 'auditor', 'simulator', 'triage'].forEach(v => {
+        ['checklist', 'auditor', 'inspector', 'simulator', 'triage'].forEach(v => {
           document.getElementById(`view-${v}`).hidden = state.view !== v;
         });
       }
@@ -3434,31 +2934,28 @@
         const total = allSteps.length;
         const done = allSteps.filter(s => !!state.completed[s.id]).length;
         const pct = Math.round((done / total) * 100);
+        const minsLeft = allSteps.filter(s => !state.completed[s.id]).reduce((sum, s) => sum + (s.minutes || 3), 0);
 
-        let label = 'Exposed';
-        let barColor = 'var(--danger)';
-        let hint = 'Start with Phase 1 and Phase 2 to block real-time phishing proxies and remote-wipe lockouts.';
+        let label = 'Exposed', barColor = 'var(--danger)';
+        let hint = 'No hardware keys yet? Switch to "Do Today (No Key Yet)" to lock your carrier, isolate recovery, and prune OAuth right now.';
 
         if (pct === 100) {
-          label = 'Hardened (Complete)';
-          barColor = 'var(--ok)';
+          label = 'Hardened (Complete)'; barColor = 'var(--ok)';
           hint = `All ${total} steps verified. Print your offline sheet and add a 6-month audit reminder to your calendar.`;
         } else if (pct >= 75) {
-          label = 'Phishing-Resistant';
-          barColor = 'var(--ok)';
+          label = 'Phishing-Resistant'; barColor = 'var(--ok)';
           hint = 'Core defenses are active. Finish remaining items to close leftover carrier or SSO gaps.';
         } else if (pct >= 45) {
-          label = 'In Progress';
-          barColor = 'var(--accent)';
+          label = 'In Progress'; barColor = 'var(--accent)';
           hint = 'Good momentum. Complete carrier locks and third-party SSO cleanup next.';
         } else if (pct >= 15) {
-          label = 'Early Hardening';
-          barColor = 'var(--warn)';
+          label = 'Early Hardening'; barColor = 'var(--warn)';
           hint = 'Keep going through hardware key enrollment and recovery isolation so you cannot be locked out.';
         }
 
         document.getElementById('posture-label').textContent = label;
         document.getElementById('posture-score').textContent = `${done} / ${total} (${pct}%)`;
+        document.getElementById('posture-time').textContent = minsLeft === 0 ? 'All steps complete' : `Estimated remaining time: ~${minsLeft} min`;
         const bar = document.getElementById('posture-bar');
         bar.style.width = `${pct}%`;
         bar.style.background = barColor;
@@ -3477,7 +2974,7 @@
           btn.setAttribute('aria-pressed', String(btn.dataset.carrier === state.carrier));
         });
         document.getElementById('android-toggle').setAttribute('aria-checked', String(state.androidUser));
-        document.querySelectorAll('.filter-tab').forEach(btn => {
+        document.querySelectorAll('#filter-bar .filter-tab').forEach(btn => {
           btn.setAttribute('aria-pressed', String(btn.dataset.filter === state.filter));
         });
       }
@@ -3497,6 +2994,7 @@
         container.innerHTML = phases.map(phase => {
           const filtered = phase.steps.filter(step => {
             const done = !!state.completed[step.id];
+            if (state.filter === 'today') return !step.needsHardwareKey && !done;
             if (state.filter === 'remaining') return !done;
             if (state.filter === 'completed') return done;
             return true;
@@ -3525,6 +3023,7 @@
               : '';
 
             const keyHelperHtml = step.hasKeyHelper ? buildKeyHelperHtml() : '';
+            const liveKeyTestHtml = step.hasLiveKeyTest ? buildLiveKeyTesterHtml() : '';
 
             const carrierScriptHtml = step.hasCarrierScript ? `
               <div class="helper-box">
@@ -3561,6 +3060,7 @@
                   <div class="step-main">
                     <div class="step-meta">
                       <span class="step-num">Step ${step.id}</span>
+                      <span class="step-time">~${step.minutes || 3} min</span>
                       <span class="badge ${badgeClass(step.priority)}">${escapeHtml(step.priority)}</span>
                       ${step.highlightAndroid ? '<span class="badge badge-high">Android focus</span>' : ''}
                       ${step.workspaceExtra ? '<span class="badge badge-recommended">Creator / Workspace</span>' : ''}
@@ -3596,6 +3096,7 @@
                   </ul>
 
                   ${keyHelperHtml}
+                  ${liveKeyTestHtml}
                   ${carrierScriptHtml}
 
                   ${linksHtml ? `<div class="link-row">${linksHtml}</div>` : ''}
@@ -3632,19 +3133,25 @@
         if (visibleCount === 0) {
           emptyState.hidden = false;
           document.getElementById('empty-state-title').textContent =
-            state.filter === 'remaining'
-              ? `All ${totalSteps} hardening steps are complete`
-              : 'No steps marked complete yet';
+            state.filter === 'today'
+              ? 'All no-key steps are done!'
+              : state.filter === 'remaining'
+                ? `All ${totalSteps} hardening steps are complete`
+                : 'No steps marked complete yet';
           document.getElementById('empty-state-desc').textContent =
-            state.filter === 'remaining'
-              ? 'Print your Offline Paper Recovery Sheet and download a 6-month calendar audit reminder.'
-              : 'Start with Step 1 in Phase 1 to begin tracking your hardening progress.';
+            state.filter === 'today'
+              ? 'Once your FIDO2 hardware keys arrive, switch to "Remaining" to finish Steps 2, 3, and 4.'
+              : state.filter === 'remaining'
+                ? 'Print your Offline Paper Recovery Sheet and download a 6-month calendar audit reminder.'
+                : 'Start with Step 1 in Phase 1 (or use "Do Today") to begin hardening your account.';
         } else {
           emptyState.hidden = true;
         }
       }
 
       function renderAuditor() {
+        renderTopologySvg();
+
         const qContainer = document.getElementById('auditor-questions');
         qContainer.innerHTML = AUDITOR_QUESTIONS.map(q => `
           <section class="q-card">
@@ -3667,11 +3174,7 @@
             <section class="card">
               <h3 class="card-title" style="color: var(--danger);">Circular &amp; lockout loops detected (${loops.length})</h3>
               <div class="loop-list">
-                ${loops.map(l => `
-                  <div class="callout callout-danger">
-                    <strong>Loop warning:</strong> ${escapeHtml(l.text)}
-                  </div>
-                `).join('')}
+                ${loops.map(l => `<div class="callout callout-danger"><strong>Loop warning:</strong> ${escapeHtml(l.text)}</div>`).join('')}
               </div>
             </section>
           `
@@ -3718,7 +3221,92 @@
         `;
       }
 
+      function renderInspectorOutput() {
+        const raw = document.getElementById('inspector-input').value;
+        const out = document.getElementById('inspector-output');
+        const res = analyzeSuspiciousUrl(raw);
+        if (!res) {
+          out.innerHTML = '';
+          return;
+        }
+
+        const oauthHtml = res.oauth ? `
+          <div style="margin-top: 16px;">
+            <h4 style="margin: 0 0 8px; font-size: 0.92rem;">Decoded OAuth permission request</h4>
+            <div class="kv-grid" style="margin-top: 0;">
+              <div class="kv-cell"><span class="kv-label">Access type</span><span class="kv-val">${escapeHtml(res.oauth.accessType)}</span></div>
+              <div class="kv-cell"><span class="kv-label">Token redirect destination</span><span class="kv-val">${escapeHtml(res.oauth.redirectUri)}</span></div>
+            </div>
+            ${res.oauth.scopes.length > 0 ? `
+              <ul class="finding-list">
+                ${res.oauth.scopes.map(s => `
+                  <li class="finding-item ${s.severity}">
+                    <strong>${escapeHtml(s.label)}</strong>
+                    <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-muted); margin-top: 3px; overflow-wrap: anywhere;">${escapeHtml(s.raw)}</div>
+                  </li>
+                `).join('')}
+              </ul>
+            ` : ''}
+          </div>
+        ` : '';
+
+        const findingsHtml = res.findings.length > 0 ? `
+          <ul class="finding-list">
+            ${res.findings.map(f => `<li class="finding-item ${f.severity}">${escapeHtml(f.text)}</li>`).join('')}
+          </ul>
+        ` : '';
+
+        out.innerHTML = `
+          <div class="inspector-verdict ${res.verdict}">
+            <h3>${escapeHtml(res.verdictTitle)}</h3>
+            <p>${escapeHtml(res.verdictBody)}</p>
+          </div>
+          <div class="kv-grid">
+            <div class="kv-cell"><span class="kv-label">Actual hostname browser visits</span><span class="kv-val">${escapeHtml(res.host)}</span></div>
+            <div class="kv-cell"><span class="kv-label">True registered domain</span><span class="kv-val">${escapeHtml(res.rootDomain)}</span></div>
+            <div class="kv-cell"><span class="kv-label">Scheme</span><span class="kv-val">${escapeHtml(res.protocol)}</span></div>
+          </div>
+          ${findingsHtml}
+          ${oauthHtml}
+        `;
+      }
+
+      function renderReplay() {
+        const lanes = document.getElementById('replay-lanes');
+        const btnNext = document.getElementById('btn-replay-next');
+        btnNext.textContent = replayStage < 4 ? `Next step (${replayStage}/4)` : 'Replay complete (4/4)';
+        btnNext.disabled = replayStage >= 4;
+
+        lanes.innerHTML = `
+          <div class="replay-lane">
+            <h4>
+              <span>Phone Push Prompt (Number Matching)</span>
+              <span class="badge ${replayStage === 4 ? 'badge-critical' : 'badge-high'}">${replayStage === 4 ? 'Account Hijacked' : 'Vulnerable to AiTM'}</span>
+            </h4>
+            ${REPLAY_STEPS.map((s, i) => {
+              const stepNum = i + 1;
+              let cls = 'replay-step';
+              if (stepNum <= replayStage) cls += (stepNum === 4 ? ' done-fail' : ' active');
+              return `<div class="${cls}">${s.push}</div>`;
+            }).join('')}
+          </div>
+          <div class="replay-lane">
+            <h4>
+              <span>Physical FIDO2 Hardware Key</span>
+              <span class="badge ${replayStage >= 3 ? 'badge-note' : 'badge-recommended'}">${replayStage >= 3 ? 'Phish Blocked' : 'Domain-Bound'}</span>
+            </h4>
+            ${REPLAY_STEPS.map((s, i) => {
+              const stepNum = i + 1;
+              let cls = 'replay-step';
+              if (stepNum <= replayStage) cls += (stepNum >= 3 ? ' done-ok' : ' active');
+              return `<div class="${cls}">${s.fido}</div>`;
+            }).join('')}
+          </div>
+        `;
+      }
+
       function renderSimulator() {
+        renderReplay();
         const passed = SIM_SCENARIOS.filter(s => state.simAnswers[s.id] === s.correctIndex).length;
         document.getElementById('sim-score-pill').textContent = `${passed} of ${SIM_SCENARIOS.length} passed`;
 
@@ -3746,14 +3334,8 @@
             artifactHtml = `
               <div class="artifact">
                 <div class="artifact-split">
-                  <div class="artifact-pane">
-                    <h4>${escapeHtml(sc.leftTitle)}</h4>
-                    <p style="margin: 0;">${sc.leftBody}</p>
-                  </div>
-                  <div class="artifact-pane">
-                    <h4>${escapeHtml(sc.rightTitle)}</h4>
-                    <p style="margin: 0;">${sc.rightBody}</p>
-                  </div>
+                  <div class="artifact-pane"><h4>${escapeHtml(sc.leftTitle)}</h4><p style="margin: 0;">${sc.leftBody}</p></div>
+                  <div class="artifact-pane"><h4>${escapeHtml(sc.rightTitle)}</h4><p style="margin: 0;">${sc.rightBody}</p></div>
                 </div>
               </div>
             `;
@@ -3776,16 +3358,9 @@
 
           const choicesHtml = sc.choices.map((c, idx) => {
             let cls = 'sim-choice';
-            if (answered && idx === picked) {
-              cls += idx === sc.correctIndex ? ' picked-ok' : ' picked-bad';
-            } else if (answered && idx === sc.correctIndex) {
-              cls += ' picked-ok';
-            }
-            return `
-              <button type="button" class="${cls}" data-sim-id="${sc.id}" data-sim-choice="${idx}">
-                ${escapeHtml(c)}
-              </button>
-            `;
+            if (answered && idx === picked) cls += idx === sc.correctIndex ? ' picked-ok' : ' picked-bad';
+            else if (answered && idx === sc.correctIndex) cls += ' picked-ok';
+            return `<button type="button" class="${cls}" data-sim-id="${sc.id}" data-sim-choice="${idx}">${escapeHtml(c)}</button>`;
           }).join('');
 
           const feedbackHtml = answered ? `
@@ -3847,7 +3422,7 @@
       }
 
       // =====================================================================
-      // PRINTABLE SHEETS (RECOVERY SHEET + 1-PAGE FIRST-AID CARD)
+      // PRINTABLE SHEETS + .ICS CALENDAR GENERATOR
       // =====================================================================
       function buildRecoverySheetHtml() {
         const carrierName = escapeHtml((CARRIER_DATA[state.carrier] || CARRIER_DATA.att).name);
@@ -3871,16 +3446,11 @@
             <div class="paper-sec">
               <h2>3. Google 8-Digit Backup Codes (10 Single-Use Codes — Hand-Write or Staple Here)</h2>
               <div class="paper-box paper-codes">
-                <div>[ ] 1. ____ ____</div>
-                <div>[ ] 6. ____ ____</div>
-                <div>[ ] 2. ____ ____</div>
-                <div>[ ] 7. ____ ____</div>
-                <div>[ ] 3. ____ ____</div>
-                <div>[ ] 8. ____ ____</div>
-                <div>[ ] 4. ____ ____</div>
-                <div>[ ] 9. ____ ____</div>
-                <div>[ ] 5. ____ ____</div>
-                <div>[ ] 10. ____ ____</div>
+                <div>[ ] 1. ____ ____</div><div>[ ] 6. ____ ____</div>
+                <div>[ ] 2. ____ ____</div><div>[ ] 7. ____ ____</div>
+                <div>[ ] 3. ____ ____</div><div>[ ] 8. ____ ____</div>
+                <div>[ ] 4. ____ ____</div><div>[ ] 9. ____ ____</div>
+                <div>[ ] 5. ____ ____</div><div>[ ] 10. ____ ____</div>
               </div>
             </div>
           `;
@@ -4010,9 +3580,6 @@
         document.getElementById('print-sheet').innerHTML = html;
       }
 
-      // =====================================================================
-      // 6-MONTH .ICS CALENDAR REMINDER GENERATOR (100% LOCAL BLOB)
-      // =====================================================================
       function downloadIcsReminder() {
         const dt = new Date();
         dt.setMonth(dt.getMonth() + 6);
@@ -4069,9 +3636,7 @@
         if (!VALID_VIEWS.has(view)) return;
         state.view = view;
         saveState();
-        if (history && history.replaceState) {
-          history.replaceState(null, '', '#' + view);
-        }
+        if (history && history.replaceState) history.replaceState(null, '', '#' + view);
         renderAll();
       }
 
@@ -4080,9 +3645,7 @@
         state.filter = 'all';
         state.expanded[stepId] = true;
         saveState();
-        if (history && history.replaceState) {
-          history.replaceState(null, '', '#checklist');
-        }
+        if (history && history.replaceState) history.replaceState(null, '', '#checklist');
         renderAll();
         const el = document.getElementById(`step-card-${stepId}`);
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4114,12 +3677,21 @@
       }
 
       // =====================================================================
-      // EVENT LISTENERS
+      // EVENT LISTENERS + KEYBOARD ACCESSIBILITY
       // =====================================================================
-      document.getElementById('view-nav').addEventListener('click', (e) => {
+      const navEl = document.getElementById('view-nav');
+      navEl.addEventListener('click', (e) => {
         const btn = e.target.closest('.view-tab');
-        if (!btn) return;
-        switchView(btn.dataset.view);
+        if (btn) switchView(btn.dataset.view);
+      });
+      navEl.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const tabs = [...navEl.querySelectorAll('.view-tab')];
+        const idx = tabs.findIndex(t => t.dataset.view === state.view);
+        if (idx === -1) return;
+        const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+        switchView(tabs[nextIdx].dataset.view);
+        tabs[nextIdx].focus();
       });
 
       document.getElementById('btn-jump-triage').addEventListener('click', () => {
@@ -4162,6 +3734,12 @@
           state.keyDevices[k] = !state.keyDevices[k];
           saveState();
           renderAll();
+          return;
+        }
+        const keyTestBtn = e.target.closest('[data-key-test]');
+        if (keyTestBtn) {
+          if (keyTestBtn.dataset.keyTest === 'create') runLocalKeyRegistrationTest();
+          else if (keyTestBtn.dataset.keyTest === 'get') runLocalKeyAssertionTest();
           return;
         }
         const copyScriptBtn = e.target.closest('[data-copy-carrier-script]');
@@ -4226,6 +3804,7 @@
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         saveState();
         applyTheme();
+        renderTopologySvg();
       });
 
       document.getElementById('filter-bar').addEventListener('click', (e) => {
@@ -4254,7 +3833,14 @@
         renderAll();
       });
 
-      // Auditor Events
+      // Topology & Auditor Events
+      document.getElementById('topo-sim-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-topo-sim]');
+        if (!btn) return;
+        topoSimMode = btn.dataset.topoSim;
+        renderTopologySvg();
+      });
+
       document.getElementById('auditor-questions').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-audit-key]');
         if (!btn) return;
@@ -4268,7 +3854,32 @@
         if (jump) jumpToStep(Number(jump.dataset.jumpStep));
       });
 
-      // Simulator Events
+      // Link & OAuth Forensic Inspector Events
+      const inspectorInput = document.getElementById('inspector-input');
+      inspectorInput.addEventListener('input', renderInspectorOutput);
+      document.getElementById('inspector-samples').addEventListener('click', (e) => {
+        const sampleBtn = e.target.closest('[data-sample]');
+        if (!sampleBtn) return;
+        inspectorInput.value = SAMPLE_URLS[sampleBtn.dataset.sample] || '';
+        renderInspectorOutput();
+      });
+      document.getElementById('btn-inspector-clear').addEventListener('click', () => {
+        inspectorInput.value = '';
+        renderInspectorOutput();
+      });
+
+      // Protocol Replay + Simulator Events
+      document.getElementById('btn-replay-next').addEventListener('click', () => {
+        if (replayStage < 4) {
+          replayStage++;
+          renderReplay();
+        }
+      });
+      document.getElementById('btn-replay-reset').addEventListener('click', () => {
+        replayStage = 1;
+        renderReplay();
+      });
+
       document.getElementById('sim-list').addEventListener('click', (e) => {
         const choice = e.target.closest('[data-sim-id]');
         if (choice) {
@@ -4312,18 +3923,13 @@
         const phases = getPhases();
         const allSteps = phases.flatMap(p => p.steps);
         const done = allSteps.filter(s => !!state.completed[s.id]).length;
-        const blocked = CHAIN_META.filter(link => {
-          const st = allSteps.filter(s => s.pillar === link.phaseId);
-          return st.every(s => !!state.completed[s.id]);
-        }).length;
+        const blocked = CHAIN_META.filter(link => allSteps.filter(s => s.pillar === link.phaseId).every(s => !!state.completed[s.id])).length;
         const simPassed = SIM_SCENARIOS.filter(s => state.simAnswers[s.id] === s.correctIndex).length;
         const text = `Account Hardening Playbook: ${done}/${allSteps.length} steps complete, ${blocked}/4 attack links blocked, ${simPassed}/${SIM_SCENARIOS.length} phishing drills passed — https://eric-rolph.github.io/account-hardening-playbook/`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
             setStatus('Readiness summary copied (zero secrets included).', false);
-          }).catch(() => {
-            setStatus('Clipboard blocked by browser permissions.', true);
-          });
+          }).catch(() => setStatus('Clipboard blocked by browser permissions.', true));
         } else {
           setStatus('Clipboard API unavailable in this browser.', true);
         }
@@ -4423,11 +4029,14 @@
 
       window.addEventListener('hashchange', () => {
         const hashView = (location.hash || '').replace('#', '').trim();
-        if (VALID_VIEWS.has(hashView) && hashView !== state.view) {
+        if (VALID_VIEWS.has(hashView)) {
           state.view = hashView;
           renderAll();
         }
       });
+
+      // Expose pure analyzer hook for automated CI unit testing (read-only)
+      window.__PLAYBOOK_TEST__ = { analyzeSuspiciousUrl, getRegistrableDomain };
 
       renderAll();
     })();

@@ -1,29 +1,29 @@
 # Account Hardening Playbook
 
-Interactive checklist, lockout-loop auditor, and safe phishing drill for locking down a Google Account against real-time Adversary-in-the-Middle (AiTM) phishing proxies, remote Android wipe lockouts, carrier SIM swaps, and SSO takeovers.
+Interactive offline security toolkit for locking down a Google Account against real-time Adversary-in-the-Middle (AiTM) phishing proxies, remote Android wipe lockouts, carrier SIM swaps, and SSO takeovers.
 
 **Live app:** https://eric-rolph.github.io/account-hardening-playbook/
 
-Prefer plain text? Read the full checklist directly in [PLAYBOOK.md](PLAYBOOK.md).
+Prefer plain text? Read the full 16-step checklist in [PLAYBOOK.md](PLAYBOOK.md).
 
-## What is inside
+## Five offline tools in one HTML file
 
-Modern account takeovers chain four failures together: a live phishing proxy captures your password and number-matching prompt, triggers a remote factory reset on a linked Android phone, deletes cloud-stored backup codes, and pivots through "Sign in with Google" links and SMS recovery.
+[`index.html`](index.html) runs locally with zero external network requests:
 
-[`index.html`](index.html) packs four offline tools into a single static HTML file:
-
-1. **Hardening Checklist (15 core steps + Step 16 for Creators / Workspace):** Tailors steps to Personal vs. Creator/Workspace accounts, Google's Advanced Protection Program vs. manual hardware keys, six carrier profiles (AT&T, Verizon, T-Mobile, Google Fi, Other US/MVNO, International), and Android Find Hub exposure. Includes a hardware-key connector matcher, live browser WebAuthn capability check, copyable carrier support script, and one-click `.ics` 6-month calendar audit reminder.
-2. **Lockout & Loop Auditor:** Six zero-knowledge architecture questions (no emails, passwords, or secrets entered) that test your setup against four disaster scenarios and detect hidden circular lockout loops before they trap you.
-3. **Phishing & Attack Drill:** Five interactive, safe simulations using reserved RFC 2606 `.example` domains covering realistic sponsor analytics lures, number-matching push traps vs. FIDO2 origin checks, "Try another way" downgrades, over-scoped OAuth permissions, and Android remote-wipe cascades.
-4. **Phishing First Aid:** Interactive six-step emergency containment checklist for the first five minutes after a suspected phish, paired with a printable one-page desk/family reference card alongside the printable Offline Paper Recovery Sheet.
+1. **Hardening Checklist (`#checklist`):** 15 core steps plus Step 16 for Creators and Google Workspace admins. Tailors instructions by hardening mode (Advanced Protection Program vs. manual hardware keys), six carrier profiles (AT&T, Verizon, T-Mobile, Google Fi, Other US/MVNO, International), and Android Find Hub exposure. Includes a **"Do Today (No Key Yet)"** filter, per-step time estimates, a hardware-key connector matcher, a **non-destructive local WebAuthn FIDO2 key tap tester** (consumes zero passkey slots), a copyable carrier support script, and a one-click `.ics` 6-month repeating calendar reminder.
+2. **Lockout & Topology Map (`#auditor`):** Six zero-knowledge architecture questions drive a **live SVG identity & blast-radius graph**. Trigger simulated failures (*Account hijacked*, *Phone wiped/lost*, *SIM swap*) to see exactly which nodes stay protected and catch circular lockout loops before they trap you.
+3. **Offline Link & OAuth Inspector (`#inspector`):** Paste a suspicious email link or Google OAuth consent URL without opening it. Enforced by `default-src 'none'` CSP (cannot fetch or connect to any pasted link), it parses the string locally to catch subdomain spoofing, `@` userinfo tricks, Punycode/homographs, URL shorteners, `access_type=offline` refresh tokens, and dangerous Gmail/Drive/YouTube OAuth scopes.
+4. **Attack Replay & Drill (`#simulator`):** Interactive step-by-step side-by-side protocol replay contrasting **Phone Push Prompts vs. FIDO2 Hardware Keys** on an AiTM proxy, followed by five safe scenario drills using reserved RFC 2606 `.example` hostnames.
+5. **Phishing First Aid (`#triage`):** Checkable six-step containment guide for the first five minutes after a suspected phish, paired with two printable offline layouts: the **Offline Paper Recovery Sheet** and the one-page **Phishing First-Aid & Five Golden Rules Card**.
 
 ## Security guarantees and offline use
 
-Open the [live page](https://eric-rolph.github.io/account-hardening-playbook/) or save [`index.html`](index.html) locally and open it from disk.
+Open the [live page](https://eric-rolph.github.io/account-hardening-playbook/) or save [`index.html`](index.html) to disk and open it locally.
 
 - **Zero external network requests:** No external scripts, stylesheets, web fonts, or tracking pixels, enforced by `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; ...">`.
-- **Automated CI verification:** Every commit runs [`scripts/verify-security.mjs`](scripts/verify-security.mjs) to prove the strict CSP holds, no external assets exist, every outbound link belongs to an explicit allowlist of official Google portals, and `index.html` stays in sync with `PLAYBOOK.md`.
-- **Local storage only:** Progress, notes, and auditor answers stay in browser `localStorage`, with JSON export and import. Never enter passwords, PINs, or backup codes into notes.
+- **Non-destructive FIDO2 key test:** The local WebAuthn test in Step 2 uses `authenticatorAttachment: "cross-platform"`, `residentKey: "discouraged"`, and `attestation: "none"` strictly in browser memory over HTTPS, consuming zero hardware-key passkey slots and transmitting nothing.
+- **Automated CI verification:** Every push and PR runs [`scripts/verify-security.mjs`](scripts/verify-security.mjs) to enforce the strict CSP, verify zero external assets, check every outbound link against an explicit official-domain allowlist, run unit tests on the URL and OAuth forensic parser, and keep `index.html` synced with `PLAYBOOK.md`.
+- **Local storage only:** Checkboxes, notes, and auditor state stay in browser `localStorage` with JSON export and import. Never enter passwords, PINs, or backup codes into notes.
 
 ## Independence and trademark notice
 
@@ -35,7 +35,7 @@ Security menus, carrier apps, and service policies change over time. Verify acti
 
 ## Contributing and security reports
 
-Carrier app screens and account settings move regularly. See [CONTRIBUTING.md](CONTRIBUTING.md) to propose updates and [SECURITY.md](SECURITY.md) for reporting vulnerabilities or inaccurate hardening advice.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to propose carrier or menu updates and [SECURITY.md](SECURITY.md) for reporting vulnerabilities or inaccurate hardening advice.
 
 ## License
 
