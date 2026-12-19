@@ -11,9 +11,12 @@ const ALLOWED_LINK_HOSTS = new Set([
   'myaccount.google.com',
   'landing.google.com',
   'fi.google.com',
+  'mail.google.com',
+  'takeout.google.com',
   'support.google.com'
 ]);
 
+const TOTAL_STEPS = 20;
 const errors = [];
 const html = fs.readFileSync('index.html', 'utf8');
 const playbookMd = fs.readFileSync('PLAYBOOK.md', 'utf8');
@@ -75,7 +78,6 @@ if (scriptMatches.length !== 1) {
   try {
     new vm.Script(code, { filename: 'index.html:inline-script' });
 
-    // Extract pure analyzer functions into an isolated VM sandbox for unit testing
     const startIdx = code.indexOf('const SHORTENER_HOSTS = new Set');
     const endIdx = code.indexOf('// DATA: CARRIERS');
     if (startIdx === -1 || endIdx === -1) {
@@ -120,9 +122,9 @@ if (scriptMatches.length !== 1) {
   }
 }
 
-// 5. Verify Step IDs 1..16 exist in both index.html and PLAYBOOK.md
-for (let step = 1; step <= 16; step++) {
-  const inHtml = new RegExp(`id:\\s*${step},\\s*\\r?\\n\\s*pillar:\\s*[1-4]`).test(html);
+// 5. Verify Step IDs 1..20 exist in both index.html and PLAYBOOK.md
+for (let step = 1; step <= TOTAL_STEPS; step++) {
+  const inHtml = new RegExp(`id:\\s*${step},\\s*\\r?\\n\\s*pillar:\\s*[1-5]`).test(html);
   const inMd = new RegExp(`^###\\s+Step\\s+${step}\\b`, 'm').test(playbookMd);
   if (!inHtml) errors.push(`Step ${step} missing from index.html`);
   if (!inMd) errors.push(`Step ${step} missing from PLAYBOOK.md`);
@@ -146,4 +148,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`Security verification PASSED (${urlMatches.length} outbound links allowlisted, 6 URL/OAuth forensic unit tests passed, 16 steps synced, strict CSP intact, zero external assets).`);
+console.log(`Security verification PASSED (${urlMatches.length} outbound links allowlisted, 6 URL/OAuth forensic unit tests passed, ${TOTAL_STEPS} steps synced, strict CSP intact, zero external assets).`);

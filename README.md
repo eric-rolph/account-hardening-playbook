@@ -4,16 +4,16 @@ Interactive offline security toolkit for locking down a Google Account against r
 
 **Live app:** https://eric-rolph.github.io/account-hardening-playbook/
 
-Prefer plain text? Read the full 16-step checklist in [PLAYBOOK.md](PLAYBOOK.md).
+Prefer plain text? Read the full 20-step checklist in [PLAYBOOK.md](PLAYBOOK.md).
 
 ## Five offline tools in one HTML file
 
 [`index.html`](index.html) runs locally with zero external network requests:
 
-1. **Hardening Checklist (`#checklist`):** 15 core steps plus Step 16 for Creators and Google Workspace admins. Tailors instructions by hardening mode (Advanced Protection Program vs. manual hardware keys), six carrier profiles (AT&T, Verizon, T-Mobile, Google Fi, Other US/MVNO, International), and Android Find Hub exposure. Includes a **"Do Today (No Key Yet)"** filter, per-step time estimates, a hardware-key connector matcher, a **non-destructive local WebAuthn FIDO2 key tap tester** (consumes zero passkey slots), a copyable carrier support script, and a one-click `.ics` 6-month repeating calendar reminder.
-2. **Lockout & Topology Map (`#auditor`):** Six zero-knowledge architecture questions drive a **live SVG identity & blast-radius graph**. Trigger simulated failures (*Account hijacked*, *Phone wiped/lost*, *SIM swap*) to see exactly which nodes stay protected and catch circular lockout loops before they trap you.
+1. **Hardening Checklist (`#checklist`):** 19 core steps across 5 phases (plus Step 20 for Creators and Google Workspace admins), incorporating practical browser, phone, Gmail, and backup controls from DISA Chrome STIG, DISA Android STIG, and CISA SCuBA baselines without enterprise jargon. Tailors instructions by hardening mode (Advanced Protection Program vs. manual hardware keys), six carrier profiles (AT&T, Verizon, T-Mobile, Google Fi, Other US/MVNO, International), and Android device toggles. Includes a **"Do Today (No Key Yet)"** filter, per-step time estimates, a hardware-key connector matcher, a **non-destructive local WebAuthn FIDO2 key tap tester** (consumes zero passkey slots), a copyable carrier support script, and a one-click `.ics` 6-month repeating calendar reminder.
+2. **Lockout & Topology Map (`#auditor`):** Seven zero-knowledge architecture questions drive a **live SVG identity & blast-radius graph**. Trigger four simulated failures (*Account hijacked*, *Rogue extension*, *Phone wiped/lost*, *SIM swap*) to see what breaks and catch circular lockout loops before they trap you.
 3. **Offline Link & OAuth Inspector (`#inspector`):** Paste a suspicious email link or Google OAuth consent URL without opening it. Enforced by `default-src 'none'` CSP (cannot fetch or connect to any pasted link), it parses the string locally to catch subdomain spoofing, `@` userinfo tricks, Punycode/homographs, URL shorteners, `access_type=offline` refresh tokens, and dangerous Gmail/Drive/YouTube OAuth scopes.
-4. **Attack Replay & Drill (`#simulator`):** Interactive step-by-step side-by-side protocol replay contrasting **Phone Push Prompts vs. FIDO2 Hardware Keys** on an AiTM proxy, followed by five safe scenario drills using reserved RFC 2606 `.example` hostnames.
+4. **Attack Replay & Drill (`#simulator`):** Interactive step-by-step side-by-side protocol replay contrasting **Phone Push Prompts vs. FIDO2 Hardware Keys** on an AiTM proxy, followed by six safe scenario drills (including rogue browser extensions) using reserved RFC 2606 `.example` hostnames.
 5. **Phishing First Aid (`#triage`):** Checkable six-step containment guide for the first five minutes after a suspected phish, paired with two printable offline layouts: the **Offline Paper Recovery Sheet** and the one-page **Phishing First-Aid & Five Golden Rules Card**.
 
 ## Security guarantees and offline use

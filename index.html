@@ -236,8 +236,8 @@
 
     .chain-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 15px;
       position: relative;
     }
 
@@ -264,14 +264,14 @@
       border-top-color: var(--ok);
     }
 
-    @media (min-width: 1021px) {
+    @media (min-width: 1121px) {
       .chain-node:not(:last-child)::after {
         content: "";
         position: absolute;
         top: 50%;
-        right: -13px;
-        width: 8px;
-        height: 8px;
+        right: -12px;
+        width: 7px;
+        height: 7px;
         border-top: 2px solid var(--border-strong);
         border-right: 2px solid var(--border-strong);
         transform: translateY(-50%) rotate(45deg);
@@ -309,13 +309,13 @@
     .view-tab {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 13px;
+      gap: 6px;
+      padding: 8px 11px;
       border-radius: var(--radius-md);
       border: 1px solid transparent;
       background: transparent;
       color: var(--ink-secondary);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 650;
       cursor: pointer;
       transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
@@ -542,6 +542,7 @@
     .callout-blocks strong { color: var(--ok); }
     .callout-danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--ink); }
     .callout-danger strong { color: var(--danger); }
+    .baseline-ref { font-size: 0.77rem; color: var(--ink-muted); margin-top: -4px; }
 
     .step-bullets { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; font-size: 0.89rem; color: var(--ink); max-width: 68ch; }
     .step-bullets code { font-family: var(--font-mono); font-size: 0.82rem; background: var(--surface); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
@@ -974,8 +975,11 @@
     #print-sheet { display: none; }
 
     /* Responsive Breakpoints */
-    @media (max-width: 1020px) {
+    @media (max-width: 1120px) {
       .chain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 1020px) {
       .workspace, .auditor-grid { grid-template-columns: 1fr; }
       .rail, .auditor-results { position: static; }
     }
@@ -1055,14 +1059,14 @@
       </div>
     </header>
 
-    <!-- Signature Hero: 4-Link Attack Chain -->
+    <!-- Signature Hero: 5-Link Attack Chain -->
     <section class="chain-panel" aria-labelledby="chain-heading">
       <div class="chain-header">
         <div>
           <h2 id="chain-heading">How a modern account takeover unfolds</h2>
-          <p>Check off steps below to sever each stage of the attack chain. Select any stage to jump straight to its phase.</p>
+          <p>Check off steps below to sever each stage of the attack chain—including post-login browser &amp; device hijacks. Select any stage to jump to its phase.</p>
         </div>
-        <div id="chain-summary" class="phase-count">0 of 4 attack links blocked</div>
+        <div id="chain-summary" class="phase-count">0 of 5 attack links blocked</div>
       </div>
       <div id="chain-grid" class="chain-grid"></div>
     </section>
@@ -1071,11 +1075,11 @@
     <nav class="view-nav" role="tablist" aria-label="Playbook tools" id="view-nav">
       <button type="button" role="tab" class="view-tab" data-view="checklist" aria-selected="true" aria-controls="view-checklist">
         <span>Hardening Checklist</span>
-        <span id="nav-checklist-count" class="view-tab-count">0/15</span>
+        <span id="nav-checklist-count" class="view-tab-count">0/19</span>
       </button>
       <button type="button" role="tab" class="view-tab" data-view="auditor" aria-selected="false" aria-controls="view-auditor">
         <span>Lockout &amp; Topology Map</span>
-        <span id="nav-auditor-count" class="view-tab-count">4 risks</span>
+        <span id="nav-auditor-count" class="view-tab-count">5 risks</span>
       </button>
       <button type="button" role="tab" class="view-tab" data-view="inspector" aria-selected="false" aria-controls="view-inspector">
         <span>Link &amp; OAuth Inspector</span>
@@ -1083,7 +1087,7 @@
       </button>
       <button type="button" role="tab" class="view-tab" data-view="simulator" aria-selected="false" aria-controls="view-simulator">
         <span>Attack Replay &amp; Drill</span>
-        <span id="nav-sim-count" class="view-tab-count">0/5</span>
+        <span id="nav-sim-count" class="view-tab-count">0/6</span>
       </button>
       <button type="button" role="tab" class="view-tab" data-view="triage" aria-selected="false" aria-controls="view-triage">
         <span>Phishing First Aid</span>
@@ -1124,7 +1128,7 @@
             </div>
 
             <div class="control-group">
-              <span class="control-label">Hardening mode (updates Steps 3 &amp; 5)</span>
+              <span class="control-label">Hardening mode (updates Steps 3 &amp; 8)</span>
               <div class="mode-stack" id="mode-selector">
                 <button type="button" class="mode-option" data-mode="app" aria-pressed="true">
                   <div class="mode-option-head">
@@ -1144,7 +1148,7 @@
             </div>
 
             <div class="control-group">
-              <span class="control-label">Mobile carrier (updates Phase 3)</span>
+              <span class="control-label">Mobile carrier (updates Phase 4)</span>
               <div class="carrier-grid" id="carrier-pills">
                 <button type="button" class="carrier-pill" data-carrier="att" aria-pressed="true">AT&amp;T</button>
                 <button type="button" class="carrier-pill" data-carrier="verizon" aria-pressed="false">Verizon</button>
@@ -1158,7 +1162,7 @@
             <div class="switch-row">
               <div class="switch-copy">
                 <strong>I use an Android phone</strong>
-                <span>Highlights Find Hub remote-wipe defense in Step 7</span>
+                <span>Highlights lock-screen/ADB hardening (Step 7) &amp; Find Hub defense (Step 10)</span>
               </div>
               <button id="android-toggle" type="button" class="switch" role="switch" aria-checked="true" aria-label="I use an Android phone">
                 <span class="switch-knob"></span>
@@ -1228,6 +1232,7 @@
           <div class="topo-sim-btns" id="topo-sim-bar">
             <button type="button" class="btn btn-sm" data-topo-sim="normal" aria-pressed="true">Steady state</button>
             <button type="button" class="btn btn-sm" data-topo-sim="hijack" aria-pressed="false">Simulate: Account hijacked</button>
+            <button type="button" class="btn btn-sm" data-topo-sim="browser" aria-pressed="false">Simulate: Rogue extension</button>
             <button type="button" class="btn btn-sm" data-topo-sim="phone" aria-pressed="false">Simulate: Phone wiped/lost</button>
             <button type="button" class="btn btn-sm" data-topo-sim="simswap" aria-pressed="false">Simulate: SIM swap</button>
           </div>
@@ -1385,18 +1390,18 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'account_hardening_playbook_v3';
-      const LEGACY_STORAGE_KEY = 'account_hardening_playbook_v2';
+      const STORAGE_KEY = 'account_hardening_playbook_v4';
+      const LEGACY_STORAGE_KEY = 'account_hardening_playbook_v3';
       const VALID_VIEWS = new Set(['checklist', 'auditor', 'inspector', 'simulator', 'triage']);
       const VALID_MODES = new Set(['app', 'manual']);
       const VALID_ACCOUNTS = new Set(['personal', 'workspace']);
       const VALID_CARRIERS = new Set(['att', 'verizon', 'tmobile', 'fi', 'other', 'intl']);
       const VALID_FILTERS = new Set(['all', 'today', 'remaining', 'completed']);
       const VALID_THEMES = new Set(['light', 'dark']);
-      const MAX_STEP_ID = 16;
+      const MAX_STEP_ID = 20;
 
       let activePrintSheet = 'recovery';
-      let topoSimMode = 'normal'; // 'normal' | 'hijack' | 'phone' | 'simswap'
+      let topoSimMode = 'normal'; // 'normal' | 'hijack' | 'browser' | 'phone' | 'simswap'
       let replayStage = 1; // 1..4
       let ephemeralCredId = null; // In-memory only for live local WebAuthn test
       let keyTestLog = null; // { kind: 'ok'|'warn'|'err', msg: string }
@@ -1417,6 +1422,7 @@
           keyDevices: { usbc: true, usba: false, lightning: false, nfc: true },
           auditor: {
             keys: 'none',
+            endpoint: 'exposed',
             recoveryEmail: 'gmail_or_none',
             vault: 'phone_or_chrome',
             backupCodes: 'cloud_or_none',
@@ -1438,6 +1444,7 @@
 
       const VALID_AUDITOR = {
         keys: new Set(['none', 'one', 'two_same', 'two_split']),
+        endpoint: new Set(['exposed', 'partial', 'hardened']),
         recoveryEmail: new Set(['gmail_or_none', 'circular', 'isolated']),
         vault: new Set(['phone_or_chrome', 'independent_loop', 'independent_clean']),
         backupCodes: new Set(['cloud_or_none', 'offline_paper']),
@@ -1491,7 +1498,7 @@
           });
         }
         if (rawObj.simAnswers && typeof rawObj.simAnswers === 'object') {
-          for (let i = 1; i <= 5; i++) {
+          for (let i = 1; i <= 6; i++) {
             const v = rawObj.simAnswers[i];
             if (Number.isInteger(v) && v >= 0 && v <= 3) clean.simAnswers[i] = v;
           }
@@ -1820,7 +1827,7 @@
           step9Title: 'Enable Google Fi Number Lock',
           step9Path: 'fi.google.com/account > Phone settings > Privacy & security > Number lock > Turn ON',
           step9Steps: [
-            'Complete <strong>Phase 1 and Phase 2 first</strong> before locking Google Fi.',
+            'Complete <strong>Phase 1 and Phase 3 (hardware keys &amp; isolated recovery) first</strong> before locking Google Fi.',
             'Open <code>fi.google.com/account</code> in a browser and authenticate with your hardware security key.',
             'Go to <strong>Phone settings > Privacy &amp; security > Number lock</strong> and toggle it ON.'
           ],
@@ -1857,10 +1864,11 @@
         'Hi — I would like to add the maximum anti-SIM-swap protections available on all lines of my account. Please enable (1) a SIM-change / eSIM reissue block, (2) a Number Lock / Port-Out Freeze, and (3) a custom account security PIN/passcode required before any SIM swap or port-out request can be processed. Can you confirm all three are active on my account today?';
 
       const CHAIN_META = [
-        { phaseId: 1, stage: 'Link 1', title: 'Real-time phishing sign-in', desc: 'A spoofed login proxy captures password + phone number-matching prompt in real time.' },
-        { phaseId: 2, stage: 'Link 2', title: 'Remote wipe & recovery lockout', desc: 'Hijacked account triggers Android wipe, deletes stored codes, and traps the owner out.' },
-        { phaseId: 3, stage: 'Link 3', title: 'Phone number hijack', desc: 'Attackers swap or port your SIM to intercept SMS resets for banks and services.' },
-        { phaseId: 4, stage: 'Link 4', title: 'Cross-account cascade', desc: 'One compromised inbox unlocks every SSO-linked service and password-reset target.' }
+        { phaseId: 1, stage: 'Link 1', title: 'Real-time phishing sign-in', desc: 'Spoofed proxy captures password + phone prompt live.' },
+        { phaseId: 2, stage: 'Link 2', title: 'Session, browser & legacy hijack', desc: 'Rogue extensions, infostealers, POP/IMAP, or lock-screen leaks bypass login.' },
+        { phaseId: 3, stage: 'Link 3', title: 'Remote wipe, lockout & data loss', desc: 'Wiped phone, deleted codes, or erased Drive/Photos trap you out.' },
+        { phaseId: 4, stage: 'Link 4', title: 'Phone number hijack', desc: 'Carrier SIM swap or port-out intercepts bank and reset SMS.' },
+        { phaseId: 5, stage: 'Link 5', title: 'Cross-account cascade', desc: 'One compromised inbox unlocks SSO services and channel ownership.' }
       ];
 
       const REPLAY_STEPS = [
@@ -1933,8 +1941,17 @@
           ]
         },
         {
+          key: 'endpoint',
+          title: '2. Browser extensions, hardware-bound cookies & legacy Gmail access',
+          options: [
+            { value: 'exposed', label: 'Many browser extensions on my Google profile, POP/IMAP/App Passwords unchecked, or 2FA codes visible on phone lock screen' },
+            { value: 'partial', label: 'Updated Chrome (DBSC) and trimmed some extensions, but legacy Gmail/phone lock-screen settings not audited' },
+            { value: 'hardened', label: 'Clean dedicated browser profile + minimal/zero extensions + POP/IMAP & App Passwords off + phone lock-screen notifications hidden' }
+          ]
+        },
+        {
           key: 'recoveryEmail',
-          title: '2. Where your Google recovery email is hosted',
+          title: '3. Where your Google recovery email is hosted',
           options: [
             { value: 'gmail_or_none', label: 'Not set, or points to another Gmail account' },
             { value: 'circular', label: 'Non-Google email, but its own recovery/login loops back to Gmail' },
@@ -1943,7 +1960,7 @@
         },
         {
           key: 'vault',
-          title: '3. Where your passwords and TOTP authenticator codes live',
+          title: '4. Where your passwords and TOTP authenticator codes live',
           options: [
             { value: 'phone_or_chrome', label: 'Chrome/Google Password Manager or local-only authenticator on my Android phone' },
             { value: 'independent_loop', label: 'Independent password manager, but it logs in or recovers via my Gmail address' },
@@ -1952,7 +1969,7 @@
         },
         {
           key: 'backupCodes',
-          title: '4. Where offline recovery codes or key-recovery records are kept',
+          title: '5. Where offline recovery codes or key-recovery records are kept',
           options: [
             { value: 'cloud_or_none', label: 'Saved in Google Drive / Gmail / Photos, or none recorded offline' },
             { value: 'offline_paper', label: 'Printed/handwritten on paper in a safe or lockbox (outside Google services)' }
@@ -1960,16 +1977,16 @@
         },
         {
           key: 'carrier',
-          title: '5. Mobile carrier lock status',
+          title: '6. Mobile carrier lock status',
           options: [
-            { value: 'fi_early', label: 'Google Fi Number Lock ON, but Phases 1 & 2 offline recovery are not finished yet' },
+            { value: 'fi_early', label: 'Google Fi Number Lock ON, but offline Google recovery is not finished yet' },
             { value: 'unlocked', label: 'No SIM-swap lock or port-out freeze active (or default/weak account PIN)' },
             { value: 'locked', label: 'SIM-swap lock + port-out / number lock ON + unique random carrier PIN' }
           ]
         },
         {
           key: 'sso',
-          title: '6. How you sign in to banks, domain registrars, and critical services',
+          title: '7. How you sign in to banks, domain registrars, and critical services',
           options: [
             { value: 'heavy', label: 'Many critical accounts use "Sign in with Google" or SMS text codes' },
             { value: 'mixed', label: 'Some migrated, still a few sensitive accounts on Google SSO or SMS' },
@@ -1999,7 +2016,7 @@
           correctIndex: 1,
           explanationOk: 'Spot on. Legitimate sponsors never need a live OAuth sign-in through an external domain. Opening your own bookmark and exporting a static PDF or screenshot gives them everything they need with zero credential or token risk.',
           explanationBad: 'Even in an Incognito window, typing your password into studio-analytics-verify.example hands both your credentials and your post-2FA session cookie directly to a live Adversary-in-the-Middle proxy.',
-          relatedStep: 15
+          relatedStep: 19
         },
         {
           id: 2,
@@ -2065,7 +2082,7 @@
           correctIndex: 1,
           explanationOk: 'Right call. OAuth refresh tokens keep working silently in the background long after you close the browser tab, and full Gmail access lets an attacker reset passwords on your other accounts and delete alert emails automatically.',
           explanationBad: 'Once granted, an OAuth refresh token lets the app read/delete Gmail or manage YouTube continuously without needing your password again. Advanced Protection blocks unverified apps requesting Gmail/Drive scopes automatically.',
-          relatedStep: 12
+          relatedStep: 16
         },
         {
           id: 5,
@@ -2084,7 +2101,31 @@
           correctIndex: 2,
           explanationOk: 'Nailed it. Even if an attacker or a hardware failure completely wipes your Android phone, your physical FIDO2 keys, isolated recovery email, independent password manager, and paper recovery sheet remain untouched.',
           explanationBad: 'Anything stored inside Google Photos, Google Drive, or solely on an Android device controlled by that Google Account disappears the moment the account is hijacked and wiped.',
-          relatedStep: 7
+          relatedStep: 10
+        },
+        {
+          id: 6,
+          title: 'Scenario 6: The "free YouTube SEO / coupon" browser extension trap',
+          badge: 'Post-Login Hijack (Chrome STIG)',
+          artifactType: 'oauth',
+          headerLeft: 'Browser Extension Prompt: "Creator Boost Pro"',
+          headerRight: 'Requested browser permissions',
+          body: [
+            'You already enrolled two YubiKeys and Advanced Protection—so you feel bulletproof. Then a friend sends you a popular Chrome extension that promises instant video keyword scores. During installation, the browser asks to grant:'
+          ],
+          scopes: [
+            { text: 'Read and change all your data on all websites', risky: true },
+            { text: 'Read your browsing history and manage active tabs', risky: true }
+          ],
+          choices: [
+            'Install it on your main Google/YouTube browser profile—your YubiKey stops extensions from stealing your account.',
+            'Refuse it on your Google/banking profile. Keep extensions at zero (or a tiny strict allowlist) in your core account browser profile.',
+            'Install it and just sign out of Gmail once a month.'
+          ],
+          correctIndex: 1,
+          explanationOk: 'Crucial catch. Even hardware security keys and hardware-bound cookies (DBSC) cannot stop a malicious extension already running inside your signed-in browser—it rides your live session directly. That is why the DISA Chrome STIG blocks extensions by default unless strictly allowlisted.',
+          explanationBad: 'Hardware keys only protect the sign-in step. An extension granted "Read and change all your data on all websites" runs inside your already-authenticated browser session and can act as you without ever touching your YubiKey.',
+          relatedStep: 5
         }
       ];
 
@@ -2093,10 +2134,10 @@
         const isAPP = state.mode === 'app';
         const isWorkspace = state.accountType === 'workspace';
 
-        const phase4Steps = [
+        const phase5Steps = [
           {
-            id: 12,
-            pillar: 4,
+            id: 16,
+            pillar: 5,
             priority: 'Critical',
             minutes: 5,
             needsHardwareKey: false,
@@ -2114,8 +2155,8 @@
             notePlaceholder: 'Example: Revoked unused apps; moved domains and hosting off Google SSO'
           },
           {
-            id: 13,
-            pillar: 4,
+            id: 17,
+            pillar: 5,
             priority: 'High',
             minutes: 5,
             needsHardwareKey: false,
@@ -2132,8 +2173,8 @@
             notePlaceholder: 'Example: Public contact moved to alias; newsletters on masked addresses'
           },
           {
-            id: 14,
-            pillar: 4,
+            id: 18,
+            pillar: 5,
             priority: 'High',
             minutes: 5,
             needsHardwareKey: false,
@@ -2150,8 +2191,8 @@
             notePlaceholder: 'Example: Vault secured independently; Emergency Kit printed offline'
           },
           {
-            id: 15,
-            pillar: 4,
+            id: 19,
+            pillar: 5,
             priority: 'Recommended',
             minutes: 2,
             needsHardwareKey: false,
@@ -2170,25 +2211,26 @@
         ];
 
         if (isWorkspace) {
-          phase4Steps.push({
-            id: 16,
-            pillar: 4,
+          phase5Steps.push({
+            id: 20,
+            pillar: 5,
             priority: 'Critical',
             minutes: 10,
             needsHardwareKey: false,
             workspaceExtra: true,
-            title: 'Separate Super Admin / Brand Account Owner from your daily inbox',
-            summary: 'Never read sponsor emails or browse the web while signed into a Workspace Super Admin or YouTube Brand Account Owner.',
-            menuPath: 'Google Workspace Admin Console / YouTube Studio > Settings > Permissions (Brand Account roles)',
+            title: 'Separate Super Admin / Brand Account Owner & enforce domain spoofing controls',
+            summary: 'Isolate admin/owner privileges from daily email and enable CISA SCuBA Workspace safety baselines.',
+            menuPath: 'Google Workspace Admin Console (Security & Gmail Safety) / YouTube Studio > Settings > Permissions',
             details: [
-              '<strong>For YouTube creators:</strong> Move your channel onto a <strong>Brand Account</strong>. Assign <em>Primary Owner</em> to a dedicated, hardened Google Account whose address is never published anywhere and never used for daily browsing. Grant <em>Manager</em> or <em>Editor</em> role to your day-to-day upload account—Managers cannot delete the channel or transfer ownership.',
-              '<strong>For Google Workspace:</strong> Keep a dedicated <em>Super Admin</em> account locked behind two FIDO2 hardware keys and only sign into it when performing admin tasks. Use a standard non-admin user account for daily email, calendar, and web browsing.',
-              '<strong>Workspace Advanced Protection note:</strong> For Workspace-managed accounts, account recovery runs through your Workspace admin rather than consumer multi-day recovery—ensure you maintain at least two Super Admin accounts or a verified offline admin key.'
+              '<strong>For YouTube creators:</strong> Move your channel onto a <strong>Brand Account</strong>. Assign <em>Primary Owner</em> to a dedicated, hardened account whose email is never published or used for daily browsing, and grant <em>Manager</em> role to your daily upload account.',
+              '<strong>For Google Workspace admins:</strong> Keep a dedicated <em>Super Admin</em> account behind two FIDO2 hardware keys; never use it for daily browsing. In Admin Console, disable <strong>Allow users to trust the device</strong> (so stolen devices still challenge 2FA) and disable org-wide POP/IMAP and external auto-forwarding.',
+              '<strong>Stop scammers spoofing your domain:</strong> Publish <strong>SPF</strong>, <strong>DKIM</strong>, and <strong>DMARC (<code>p=reject</code>)</strong> on your custom domain, and enable Workspace Gmail <strong>Safety</strong> protections (block encrypted or scripted attachments from untrusted senders, expand shortened URLs, and flag lookalike domains).'
             ],
-            warning: 'Creator & Admin Focus: Separating Owner/Admin privileges from your daily inbox guarantees that even a worst-case daily browser compromise cannot transfer channel ownership or wipe your Workspace org.',
-            blocks: 'Instant YouTube channel ownership transfer and full Google Workspace domain takeover from a daily inbox phish.',
+            warning: 'Creator & Admin Focus: Separating Owner/Admin privileges from your daily inbox guarantees that even a daily browser compromise cannot transfer channel ownership or wipe your Workspace org.',
+            blocks: 'YouTube ownership transfer, Workspace org takeover, and scammers impersonating your brand domain.',
+            baseline: 'CISA SCuBA Google Workspace Baseline (GWS.COMMONCONTROLS.1.5v1, GWS.GMAIL.3.1–7.5, 9.1, 11.1)',
             links: [],
-            notePlaceholder: 'Example: Channel owner moved to dedicated offline-key account; daily account set to Manager'
+            notePlaceholder: 'Example: Brand Owner isolated; DMARC p=reject & Gmail Safety enabled'
           });
         }
 
@@ -2215,6 +2257,7 @@
                   '<strong>Why number-matching prompts still fail:</strong> Tapping a matching number on your phone is push 2FA, not a passkey. Real-time Adversary-in-the-Middle (AiTM) phishing proxies relay that prompt while you sit on a fake URL. A FIDO2 hardware key checks the real cryptographic domain and refuses to sign on a spoofed host—and an attacker cannot remotely factory-reset a physical key.'
                 ],
                 blocks: 'Real-time AiTM phishing proxies, lookalike sign-in pages, and phone-wipe authentication loss.',
+                baseline: 'CISA SCuBA GWS.COMMONCONTROLS.1.1v1 (Phishing-Resistant MFA) & NIST SP 800-63B AAL3',
                 links: [],
                 notePlaceholder: 'Example: Ordered 2 USB-C + NFC keys on [date]'
               },
@@ -2257,7 +2300,7 @@
                   : 'Google Account > Security > 2-Step Verification > Remove SMS / Voice phone methods',
                 details: isAPP
                   ? [
-                      'Verify you have completed Step 2 (both physical keys registered) and plan your isolated recovery email (Step 6) before enrolling.',
+                      'Verify you have completed Step 2 (both physical keys registered) and plan your isolated recovery email (Step 9) before enrolling.',
                       'Visit the Advanced Protection enrollment page and enroll <strong>using your physical FIDO2 security keys</strong> rather than relying solely on a phone passkey.',
                       '<strong>What Advanced Protection enforces:</strong> Blocks phishable 2FA fallbacks (SMS, voice, and standard push prompts), blocks unverified third-party OAuth apps from reading Gmail or Drive, turns on deep Gmail phishing scans, and enforces stricter Chrome download warnings.',
                       isWorkspace
@@ -2266,7 +2309,7 @@
                     ]
                   : [
                       'Open <strong>2-Step Verification</strong> in Google Account Security and remove SMS and voice phone numbers as second-step methods.',
-                      'Confirm both hardware keys appear active before removing older methods.',
+                      'Confirm both hardware keys appear active before removing older methods. On shared or secondary computers, never check <em>"Don\'t ask again on this device."</em>',
                       '<strong>Manual mode trade-off:</strong> Keeps compatibility with third-party OAuth integrations, but Google may still leave Google Prompts active on signed-in phones and offer "Try another way" during sign-in. Treat any unexpected sign-in prompt as an active phishing attempt and tap Deny.'
                     ],
                 warning: isAPP
@@ -2275,6 +2318,7 @@
                 blocks: isAPP
                   ? '2FA downgrade attacks ("Try another way" to SMS or push prompt) and malicious OAuth consent scams.'
                   : 'SMS interception and SIM-swap 2FA bypasses while retaining full OAuth app compatibility.',
+                baseline: 'CISA SCuBA GWS.COMMONCONTROLS.1.3v1 (No SMS/Voice MFA) & 1.5v1 (Limit trusted devices)',
                 links: isAPP
                   ? [{ label: 'Advanced Protection Program', url: 'https://landing.google.com/advancedprotection/', host: 'landing.google.com' }]
                   : [{ label: '2-Step Verification Settings', url: 'https://myaccount.google.com/signinoptions/twosv', host: 'myaccount.google.com' }],
@@ -2302,12 +2346,97 @@
           },
           {
             id: 2,
-            title: 'Phase 2: Recovery isolation & anti-lockout defense',
-            subtitle: 'Ensure a wiped phone or compromised inbox can never trap you out of your own account.',
+            title: 'Phase 2: Browser, device & legacy-access lockdown',
+            subtitle: 'Close the post-login gaps that hardware keys alone do not cover: rogue extensions, cookie theft, Gmail backdoors, and phone lock-screen leaks.',
             steps: [
               {
                 id: 5,
                 pillar: 2,
+                priority: 'Critical',
+                minutes: 5,
+                needsHardwareKey: false,
+                title: 'Lock down browser extensions, profiles, and hardware-bound cookies (DBSC)',
+                summary: 'Use a clean browser profile for Google and banking with near-zero extensions, Enhanced Safe Browsing, and an up-to-date browser.',
+                menuPath: 'Chrome > Extensions (chrome://extensions) & Settings > Privacy and security > Safe Browsing > Enhanced protection',
+                details: [
+                  '<strong>Strip untrusted extensions:</strong> Even with two YubiKeys, a malicious or hijacked Chrome extension can ride your already-logged-in session. Remove every extension you do not actively trust—or keep a dedicated, <em>zero-extension browser profile</em> strictly for Gmail, YouTube, and banking.',
+                  '<strong>Turn off the built-in browser password manager:</strong> Store credentials in your independent password manager rather than Chrome autofill so hidden page fields or profile theft cannot dump passwords.',
+                  '<strong>Enable hardware-bound cookies (DBSC) by staying updated:</strong> Chrome 146+ (Windows TPM) and Chrome 147+ (macOS Secure Enclave) automatically enable <strong>Device Bound Session Credentials</strong> for Google Accounts, expiring stolen infostealer cookies before attackers can replay them elsewhere.',
+                  '<strong>Enable Enhanced Safe Browsing</strong> in browser security settings for real-time phishing site and risky download warnings.'
+                ],
+                blocks: 'Post-login session hijacking by rogue browser extensions and grab-and-go infostealer cookie theft.',
+                baseline: 'DISA Google Chrome STIG (V-221562 Extensions, V-221567 Password Manager, V-221580 Safe Browsing, V-245539 Session Cookies) + Chrome DBSC',
+                links: [],
+                notePlaceholder: 'Example: Created clean Google/banking browser profile with 0 extra extensions'
+              },
+              {
+                id: 6,
+                pillar: 2,
+                priority: 'Critical',
+                minutes: 4,
+                needsHardwareKey: false,
+                title: 'Close Gmail backdoors: POP/IMAP, App Passwords, forwarding, and delegates',
+                summary: 'Turn off legacy mail protocols and confirm no hidden forwarding rules, filters, or static App Passwords bypass your 2FA.',
+                menuPath: 'Gmail Settings (Gear) > See all settings > (a) Forwarding and POP/IMAP | (b) Filters | (c) Accounts and Import',
+                details: [
+                  '<strong>Disable POP and IMAP</strong> in Gmail Settings if you only read Gmail in a browser or the official Gmail app. Legacy mail protocols expand attack surface and rely on older authentication paths.',
+                  '<strong>Audit Forwarding and Filters:</strong> Verify automatic forwarding is OFF and inspect <strong>Filters and Blocked Addresses</strong> for any rule that forwards mail or auto-trashes security alerts.',
+                  '<strong>Check Mail Delegation:</strong> Under <strong>Accounts and Import → Grant access to your account</strong>, verify zero unfamiliar delegates have access to read or send mail on your behalf.',
+                  '<strong>Delete unused App Passwords:</strong> Check your Google Account security settings for static 16-character <em>App Passwords</em>—each one bypasses 2-Step Verification completely (Advanced Protection disables them automatically).'
+                ],
+                blocks: 'Silent attacker persistence via hidden email forwarding, legacy IMAP/POP scraping, or static App Passwords that bypass hardware keys.',
+                baseline: 'CISA SCuBA Gmail Baseline (GWS.GMAIL.1.1v1 Delegation, GWS.GMAIL.9.1v1 POP/IMAP, GWS.GMAIL.11.1v1 Auto-Forwarding)',
+                links: [
+                  { label: 'Open Gmail Settings', url: 'https://mail.google.com/mail/u/0/#settings/fwdandpop', host: 'mail.google.com' },
+                  { label: 'Google Account Security', url: 'https://myaccount.google.com/security', host: 'myaccount.google.com' }
+                ],
+                notePlaceholder: 'Example: POP/IMAP disabled; zero forwarding rules, filters, or App Passwords'
+              },
+              {
+                id: 7,
+                pillar: 2,
+                priority: state.androidUser ? 'High' : 'Recommended',
+                minutes: 4,
+                needsHardwareKey: false,
+                highlightAndroid: state.androidUser,
+                title: state.androidUser
+                  ? 'Harden Android lock screen, app sources, and USB debugging (ADB)'
+                  : 'Harden phone lock-screen notifications and auto-lock timeout',
+                summary: state.androidUser
+                  ? 'Hide sensitive 2FA previews on the lock screen, block unknown app sources, and keep Developer Options / USB debugging OFF.'
+                  : 'Hide sensitive notification previews when locked and enforce a short screen auto-lock timeout.',
+                menuPath: state.androidUser
+                  ? 'Android Settings > Notifications > Notifications on lock screen (Hide sensitive) & System > Developer options (OFF)'
+                  : 'Phone Settings > Notifications > Show Previews (When Unlocked) & Display > Auto-Lock (1–2 min)',
+                details: state.androidUser
+                  ? [
+                      '<strong>Hide sensitive content on the lock screen:</strong> Open <strong>Settings > Notifications > Notifications on lock screen</strong> (or <strong>Lock screen > Privacy</strong>) and choose <strong>Show sensitive content only when unlocked</strong>. Otherwise anyone near your locked phone can read incoming 2FA codes, password-reset links, and prompt numbers.',
+                      '<strong>Keep Developer Options and USB debugging (ADB) OFF:</strong> Modern Android builds enforce developer verification and a 24-hour cooldown on unverified sideloading—<em>but ADB bypasses those safeguards</em>, so social engineers increasingly try to talk targets into enabling USB debugging. Turn Developer Options OFF unless actively developing.',
+                      '<strong>Block unknown app installs & verify Play Protect:</strong> Only install apps from Google Play, keep <strong>Install unknown apps</strong> disallowed for browsers/messaging apps, and set your screen lock timeout to <strong>1–2 minutes</strong> (with a 6+ digit non-sequential PIN).'
+                    ]
+                  : [
+                      '<strong>Hide lock-screen notification previews:</strong> Set notification previews to <strong>When Unlocked</strong> so incoming emails, reset codes, and SMS messages cannot be read off a locked phone.',
+                      '<strong>Enforce a short auto-lock timeout (1–2 minutes)</strong> and a strong 6+ digit or alphanumeric passcode.',
+                      'Keep automatic OS security updates enabled and avoid installing third-party configuration profiles or side-loaded apps.'
+                    ],
+                warning: state.androidUser
+                  ? 'Android STIG alert: If anyone on a support call, sponsor chat, or tech help thread ever asks you to tap "Build Number 7 times" or turn on "USB debugging," hang up immediately—that bypasses Android\'s sideloading defenses.'
+                  : null,
+                blocks: 'Physical lock-screen 2FA theft, shoulder-surfing, and social-engineered malicious app sideloading via ADB.',
+                baseline: 'DISA Android 15/16/17 STIG (V-284691 Lock Timeout, V-284693 Authorized App Sources, V-284697 Redacted Lock-Screen Notifications, V-284703 Disable Developer/ADB)',
+                links: [],
+                notePlaceholder: state.androidUser ? 'Example: Lock-screen sensitive content hidden; Developer Options & unknown apps OFF' : 'Example: Lock-screen previews set to When Unlocked; 1-min auto-lock'
+              }
+            ]
+          },
+          {
+            id: 3,
+            title: 'Phase 3: Recovery isolation & data resilience',
+            subtitle: 'Ensure a wiped phone, hijacked inbox, or account freeze can never lock you out or erase irreplaceable data.',
+            steps: [
+              {
+                id: 8,
+                pillar: 3,
                 priority: 'Critical',
                 minutes: 4,
                 needsHardwareKey: false,
@@ -2339,8 +2468,8 @@
                 notePlaceholder: isAPP ? 'Example: Offline backup key location recorded on paper sheet' : 'Example: Printed 8-digit backup codes stored in safe (never type codes here)'
               },
               {
-                id: 6,
-                pillar: 2,
+                id: 9,
+                pillar: 3,
                 priority: 'Critical',
                 minutes: 5,
                 needsHardwareKey: false,
@@ -2351,7 +2480,7 @@
                   'Use an email account hosted completely outside Google—for example, <strong>Proton Mail</strong>, <strong>Fastmail</strong>, <strong>Tuta</strong>, or a dedicated domain you control.',
                   'Secure that separate email account with its own unique password and register your <strong>same two FIDO2 hardware keys</strong> on it.',
                   'Do <em>not</em> point the isolated mailbox\'s recovery back to your Gmail address (avoid circular recovery loops).',
-                  'Set that isolated address as your Google recovery email using the link below, and review your recovery phone number (if kept, complete Phase 3 carrier locks).'
+                  'Set that isolated address as your Google recovery email using the link below, and review your recovery phone number (if kept, complete Phase 4 carrier locks).'
                 ],
                 blocks: 'Circular recovery loops where taking over one inbox lets an attacker intercept recovery notices for the other.',
                 links: [
@@ -2361,8 +2490,8 @@
                 notePlaceholder: 'Example: Recovery pointed to isolated non-Google mailbox'
               },
               {
-                id: 7,
-                pillar: 2,
+                id: 10,
+                pillar: 3,
                 priority: state.androidUser ? 'Critical' : 'Recommended',
                 minutes: 4,
                 needsHardwareKey: false,
@@ -2394,8 +2523,8 @@
                 notePlaceholder: state.androidUser ? 'Example: Audited Find Hub; no 2FA lives solely on Android phone' : 'Example: Confirmed full login works without phone present'
               },
               {
-                id: 8,
-                pillar: 2,
+                id: 11,
+                pillar: 3,
                 priority: 'High',
                 minutes: 2,
                 needsHardwareKey: false,
@@ -2412,17 +2541,38 @@
                   { label: 'Google Device Activity', url: 'https://myaccount.google.com/device-activity', host: 'myaccount.google.com' }
                 ],
                 notePlaceholder: 'Example: Removed old laptop and spare phone sessions on [date]'
+              },
+              {
+                id: 12,
+                pillar: 3,
+                priority: 'Recommended',
+                minutes: 5,
+                needsHardwareKey: false,
+                title: 'Keep an offline backup of irreplaceable Google data (Takeout)',
+                summary: 'Periodically export critical Drive files, family Photos, and essential mail archives outside Google.',
+                menuPath: 'takeout.google.com > Select Drive, Photos, Contacts, essential Mail > Export to encrypted external drive',
+                details: [
+                  '<strong>Availability matters too:</strong> Even if you eventually recover a hijacked or mistakenly suspended Google Account, an attacker can delete Drive documents, family Photos, or YouTube assets in minutes.',
+                  'Run a periodic <strong>Google Takeout</strong> export (or keep local encrypted copies of irreplaceable tax files, IDs, photos, and business documents) on an external drive or independent cloud backup.',
+                  'Google Takeout even supports scheduled exports every two months so you do not have to remember from scratch.'
+                ],
+                blocks: 'Permanent loss of irreplaceable photos, documents, and archives from spiteful account deletion or prolonged lockouts.',
+                baseline: 'NIST SP 800-53 CP-9 (Information System Backup / Availability Resilience)',
+                links: [
+                  { label: 'Google Takeout', url: 'https://takeout.google.com/', host: 'takeout.google.com' }
+                ],
+                notePlaceholder: 'Example: Exported Photos & Drive backup to encrypted external SSD on [date]'
               }
             ]
           },
           {
-            id: 3,
-            title: `Phase 3: Carrier locks & SIM-swap defense (${carrierInfo.name})`,
+            id: 4,
+            title: `Phase 4: Carrier locks & SIM-swap defense (${carrierInfo.name})`,
             subtitle: 'Keep attackers from stealing your phone number to hijack banking codes or account resets.',
             steps: [
               {
-                id: 9,
-                pillar: 3,
+                id: 13,
+                pillar: 4,
                 priority: 'Critical',
                 minutes: 4,
                 needsHardwareKey: false,
@@ -2439,8 +2589,8 @@
                 notePlaceholder: `Example: ${carrierInfo.name} SIM and port-out lock verified active on all lines`
               },
               {
-                id: 10,
-                pillar: 3,
+                id: 14,
+                pillar: 4,
                 priority: 'High',
                 minutes: 3,
                 needsHardwareKey: false,
@@ -2457,8 +2607,8 @@
                 notePlaceholder: 'Example: Random carrier PIN updated and saved in password manager'
               },
               {
-                id: 11,
-                pillar: 3,
+                id: 15,
+                pillar: 4,
                 priority: 'High',
                 minutes: 10,
                 needsHardwareKey: false,
@@ -2468,7 +2618,7 @@
                 details: [
                   'List your highest-consequence accounts: primary checking/savings, brokerages, retirement portals, domain registrars, DNS/cloud hosting, and tax accounts.',
                   'Wherever offered, switch 2FA from SMS text messages to <strong>FIDO2 hardware keys</strong> or <strong>app-based TOTP</strong> stored outside Google.',
-                  'Where a legacy bank still requires SMS, confirm your carrier locks (Step 9) and PIN (Step 10) are active and use a unique non-public login email.'
+                  'Where a legacy bank still requires SMS, confirm your carrier locks (Step 13) and PIN (Step 14) are active and use a unique non-public login email.'
                 ],
                 blocks: 'Secondary financial drain or domain theft if an attacker targets your phone number.',
                 links: [],
@@ -2477,10 +2627,10 @@
             ]
           },
           {
-            id: 4,
-            title: 'Phase 4: Blast-radius control & sign-in hygiene',
+            id: 5,
+            title: 'Phase 5: Blast-radius control & sign-in hygiene',
             subtitle: 'Keep a single account issue from cascading across your finances, work, and public presence.',
-            steps: phase4Steps
+            steps: phase5Steps
           }
         ];
       }
@@ -2642,13 +2792,13 @@
         const fixes = [];
 
         if (a.recoveryEmail === 'circular') {
-          loops.push({ text: 'Circular recovery loop: your non-Google recovery email points back to Gmail. If Gmail is compromised, an attacker can reset the recovery mailbox too.', stepId: 6 });
+          loops.push({ text: 'Circular recovery loop: your non-Google recovery email points back to Gmail. If Gmail is compromised, an attacker can reset the recovery mailbox too.', stepId: 9 });
         }
         if (a.vault === 'independent_loop') {
-          loops.push({ text: 'Circular password-manager dependency: your vault relies on Gmail for login or recovery. Losing Google access locks you out of your own passwords.', stepId: 14 });
+          loops.push({ text: 'Circular password-manager dependency: your vault relies on Gmail for login or recovery. Losing Google access locks you out of your own passwords.', stepId: 18 });
         }
         if (a.carrier === 'fi_early') {
-          loops.push({ text: 'Google Fi lockout loop: Fi Number Lock is active before offline Google recovery is ready. Losing Google access can trap your phone number from porting out.', stepId: 9 });
+          loops.push({ text: 'Google Fi lockout loop: Fi Number Lock is active before offline Google recovery is ready. Losing Google access can trap your phone number from porting out.', stepId: 13 });
         }
         if (a.keys === 'one') {
           loops.push({ text: 'Single-key lockout risk: registering only one hardware key leaves zero physical redundancy if that key is lost or broken.', stepId: 1 });
@@ -2660,44 +2810,55 @@
         if (d1.status !== 'pass') fixes.push({ text: 'Acquire & register 2 FIDO2 hardware keys', stepId: 1 });
 
         let d2;
-        if (a.vault === 'independent_clean' && a.backupCodes === 'offline_paper' && (a.keys === 'two_split' || a.keys === 'two_same')) {
-          d2 = { name: 'Disaster 2: Phone lost or remotely wiped', status: 'pass', verdict: 'Recoverable', detail: 'Your hardware keys, independent vault, and offline paper sheet let you sign in on a fresh device even if your phone is erased.' };
-        } else if (a.vault === 'phone_or_chrome' || a.backupCodes === 'cloud_or_none') {
-          d2 = { name: 'Disaster 2: Phone lost or remotely wiped', status: 'fail', verdict: 'Lockout risk', detail: 'Device-bound authenticators or cloud-stored backup codes vanish if a phone is wiped or stolen. Move recovery records offline and decouple 2FA.' };
-          if (a.backupCodes === 'cloud_or_none') fixes.push({ text: 'Create offline paper recovery records', stepId: 5 });
-          if (a.vault === 'phone_or_chrome') fixes.push({ text: 'Decouple 2FA from your phone & Google', stepId: 7 });
+        if (a.endpoint === 'hardened') {
+          d2 = { name: 'Disaster 2: Rogue extension, cookie theft, or Gmail backdoor', status: 'pass', verdict: 'Hardened', detail: 'Clean browser profile, hardware-bound cookies (DBSC), disabled POP/IMAP & App Passwords, and redacted lock-screen notifications close post-login hijack paths.' };
+        } else if (a.endpoint === 'partial') {
+          d2 = { name: 'Disaster 2: Rogue extension, cookie theft, or Gmail backdoor', status: 'warn', verdict: 'Partial gap', detail: 'Good progress on browser hygiene, but legacy Gmail POP/IMAP, App Passwords, or lock-screen notification leaks may still be open.' };
+          fixes.push({ text: 'Close Gmail POP/IMAP, App Passwords & phone lock-screen leaks', stepId: 6 });
         } else {
-          d2 = { name: 'Disaster 2: Phone lost or remotely wiped', status: 'warn', verdict: 'Partial gap', detail: 'Your recovery is mostly decoupled, but fixing remaining circular loops or single-key limits will make it resilient.' };
-          fixes.push({ text: 'Remove circular recovery dependencies', stepId: 14 });
+          d2 = { name: 'Disaster 2: Rogue extension, cookie theft, or Gmail backdoor', status: 'fail', verdict: 'Exposed', detail: 'Even with hardware keys, a malicious browser extension, static App Password, or unredacted lock-screen code can hijack a live session.' };
+          fixes.push({ text: 'Lock down browser extensions, profiles & DBSC cookies', stepId: 5 });
         }
 
         let d3;
+        if (a.vault === 'independent_clean' && a.backupCodes === 'offline_paper' && (a.keys === 'two_split' || a.keys === 'two_same')) {
+          d3 = { name: 'Disaster 3: Phone lost or remotely wiped', status: 'pass', verdict: 'Recoverable', detail: 'Your hardware keys, independent vault, and offline paper sheet let you sign in on a fresh device even if your phone is erased.' };
+        } else if (a.vault === 'phone_or_chrome' || a.backupCodes === 'cloud_or_none') {
+          d3 = { name: 'Disaster 3: Phone lost or remotely wiped', status: 'fail', verdict: 'Lockout risk', detail: 'Device-bound authenticators or cloud-stored backup codes vanish if a phone is wiped or stolen. Move recovery records offline and decouple 2FA.' };
+          if (a.backupCodes === 'cloud_or_none') fixes.push({ text: 'Create offline paper recovery records', stepId: 8 });
+          if (a.vault === 'phone_or_chrome') fixes.push({ text: 'Decouple 2FA from your phone & Google', stepId: 10 });
+        } else {
+          d3 = { name: 'Disaster 3: Phone lost or remotely wiped', status: 'warn', verdict: 'Partial gap', detail: 'Your recovery is mostly decoupled, but fixing remaining circular loops or single-key limits will make it resilient.' };
+          fixes.push({ text: 'Remove circular recovery dependencies', stepId: 18 });
+        }
+
+        let d4;
         if (a.carrier === 'locked' && a.sso === 'separated') {
-          d3 = { name: 'Disaster 3: Carrier SIM swap or port-out', status: 'pass', verdict: 'Contained', detail: 'SIM/port locks block unauthorized transfers, and moving critical accounts off SMS prevents secondary financial damage.' };
+          d4 = { name: 'Disaster 4: Carrier SIM swap or port-out', status: 'pass', verdict: 'Contained', detail: 'SIM/port locks block unauthorized transfers, and moving critical accounts off SMS prevents secondary financial damage.' };
         } else if (a.carrier === 'locked' || a.sso === 'mixed') {
-          d3 = {
-            name: 'Disaster 3: Carrier SIM swap or port-out', status: 'warn', verdict: 'Partial gap',
+          d4 = {
+            name: 'Disaster 4: Carrier SIM swap or port-out', status: 'warn', verdict: 'Partial gap',
             detail: a.carrier === 'locked'
               ? 'Carrier locks are on, but remaining SMS-based or SSO-linked accounts still carry blast-radius exposure.'
               : 'Enable carrier SIM/port-out locks and finish migrating sensitive services off SMS and Google SSO.'
           };
-          if (a.carrier !== 'locked') fixes.push({ text: 'Enable carrier SIM & port-out locks', stepId: 9 });
-          if (a.sso !== 'separated') fixes.push({ text: 'Move sensitive accounts off SSO & SMS', stepId: 12 });
+          if (a.carrier !== 'locked') fixes.push({ text: 'Enable carrier SIM & port-out locks', stepId: 13 });
+          if (a.sso !== 'separated') fixes.push({ text: 'Move sensitive accounts off SSO & SMS', stepId: 16 });
         } else {
-          d3 = { name: 'Disaster 3: Carrier SIM swap or port-out', status: 'fail', verdict: 'Exposed', detail: 'An unlocked carrier line plus SMS/SSO-linked banking or domain accounts lets a SIM swapper reset critical services quickly.' };
-          fixes.push({ text: 'Enable carrier SIM & port-out locks', stepId: 9 });
-          fixes.push({ text: 'Move banks & domains off SMS 2FA', stepId: 11 });
+          d4 = { name: 'Disaster 4: Carrier SIM swap or port-out', status: 'fail', verdict: 'Exposed', detail: 'An unlocked carrier line plus SMS/SSO-linked banking or domain accounts lets a SIM swapper reset critical services quickly.' };
+          fixes.push({ text: 'Enable carrier SIM & port-out locks', stepId: 13 });
+          fixes.push({ text: 'Move banks & domains off SMS 2FA', stepId: 15 });
         }
 
-        let d4;
+        let d5;
         if (a.keys === 'two_split' && a.recoveryEmail === 'isolated' && a.backupCodes === 'offline_paper') {
-          d4 = { name: 'Disaster 4: Primary key lost or travel theft', status: 'pass', verdict: 'Recoverable', detail: 'A physically separated backup key plus an isolated non-Google recovery inbox keeps you in control.' };
+          d5 = { name: 'Disaster 5: Primary key lost or travel theft', status: 'pass', verdict: 'Recoverable', detail: 'A physically separated backup key plus an isolated non-Google recovery inbox keeps you in control.' };
         } else if (a.keys === 'two_same') {
-          d4 = { name: 'Disaster 4: Primary key lost or travel theft', status: 'warn', verdict: 'Single location', detail: 'Both hardware keys live in the same spot—a single lost bag or house fire takes out both. Move Key 2 to a separate safe location.' };
+          d5 = { name: 'Disaster 5: Primary key lost or travel theft', status: 'warn', verdict: 'Single location', detail: 'Both hardware keys live in the same spot—a single lost bag or house fire takes out both. Move Key 2 to a separate safe location.' };
           fixes.push({ text: 'Separate Key 2 into offline storage', stepId: 1 });
         } else {
-          d4 = { name: 'Disaster 4: Primary key lost or travel theft', status: 'fail', verdict: 'Lockout risk', detail: 'Without a physically separate backup hardware key and an isolated non-Google recovery email, losing your daily device or key risks permanent lockout.' };
-          if (a.recoveryEmail !== 'isolated') fixes.push({ text: 'Set isolated non-Google recovery email', stepId: 6 });
+          d5 = { name: 'Disaster 5: Primary key lost or travel theft', status: 'fail', verdict: 'Lockout risk', detail: 'Without a physically separate backup hardware key and an isolated non-Google recovery email, losing your daily device or key risks permanent lockout.' };
+          if (a.recoveryEmail !== 'isolated') fixes.push({ text: 'Set isolated non-Google recovery email', stepId: 9 });
         }
 
         const seen = new Set();
@@ -2710,7 +2871,7 @@
           if (topFixes.length >= 3) break;
         }
 
-        const disasters = [d1, d2, d3, d4];
+        const disasters = [d1, d2, d3, d4, d5];
         const riskCount = disasters.filter(d => d.status !== 'pass').length + loops.length;
         return { disasters, loops, topFixes, riskCount };
       }
@@ -2719,10 +2880,10 @@
         const a = state.auditor;
         const sim = topoSimMode;
 
-        // Compute per-node status under current simulation mode ('safe' | 'warn' | 'hit')
         const st = {
           keys: a.keys === 'two_split' ? 'safe' : (a.keys === 'none' ? 'hit' : 'warn'),
-          google: a.keys === 'none' ? 'warn' : 'safe',
+          browser: a.endpoint === 'hardened' ? 'safe' : (a.endpoint === 'partial' ? 'warn' : 'hit'),
+          google: (a.keys === 'none' || a.endpoint === 'exposed') ? 'warn' : 'safe',
           phone: a.vault === 'phone_or_chrome' ? 'warn' : 'safe',
           recovery: a.recoveryEmail === 'isolated' ? 'safe' : 'hit',
           vault: a.vault === 'independent_clean' ? 'safe' : 'hit',
@@ -2745,6 +2906,17 @@
           caption = survives
             ? 'Simulation (Account hijacked): Blast radius is strictly contained! Isolated recovery email, offline paper sheet, independent vault, and standalone bank logins stay green.'
             : 'Simulation (Account hijacked): Red nodes show everything an attacker can wipe, lock, or pivot into from one hijacked Google session.';
+        } else if (sim === 'browser') {
+          if (a.endpoint !== 'hardened') {
+            st.browser = 'hit';
+            st.google = 'hit';
+            if (a.vault === 'phone_or_chrome') st.vault = 'hit';
+            if (a.sso !== 'separated') st.banks = 'hit';
+            caption = 'Simulation (Rogue extension / cookie theft): Even if you have YubiKeys, a malicious extension running inside your signed-in browser rides the live Google session and any SSO-linked or Chrome-saved passwords.';
+          } else {
+            st.browser = 'safe';
+            caption = 'Simulation (Rogue extension / cookie theft): A zero-extension dedicated Google/banking profile plus Chrome DBSC hardware-bound cookies and disabled POP/IMAP stop post-login session riding.';
+          }
         } else if (sim === 'phone') {
           st.phone = 'hit';
           if (a.keys === 'none') st.google = 'hit';
@@ -2783,8 +2955,8 @@
           return `
             <g>
               <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${p.fill}" stroke="${p.stroke}" stroke-width="2" />
-              <text x="${x + 12}" y="${y + 22}" font-size="12.5" font-weight="700" fill="${inkMain}">${escapeHtml(title)}</text>
-              <text x="${x + 12}" y="${y + 39}" font-size="10.5" font-weight="600" fill="${p.text}">${escapeHtml(sub)}</text>
+              <text x="${x + 12}" y="${y + 21}" font-size="12" font-weight="700" fill="${inkMain}">${escapeHtml(title)}</text>
+              <text x="${x + 12}" y="${y + 38}" font-size="10.2" font-weight="600" fill="${p.text}">${escapeHtml(sub)}</text>
             </g>
           `;
         };
@@ -2803,6 +2975,7 @@
         };
 
         const keySub = a.keys === 'two_split' ? '2+ keys (split)' : a.keys === 'two_same' ? '2 keys (same spot)' : a.keys === 'one' ? '1 key only!' : 'None (push/SMS)';
+        const browserSub = a.endpoint === 'hardened' ? 'Clean + DBSC + no POP' : a.endpoint === 'partial' ? 'Partial STIG hygiene' : 'Extensions / POP risk!';
         const recSub = a.recoveryEmail === 'isolated' ? 'Isolated provider' : a.recoveryEmail === 'circular' ? 'LOOP -> Gmail!' : 'Gmail or none!';
         const vaultSub = a.vault === 'independent_clean' ? 'Independent vault' : a.vault === 'independent_loop' ? 'LOOP -> Gmail!' : 'Phone / Chrome!';
         const paperSub = a.backupCodes === 'offline_paper' ? 'Paper in safe' : 'Cloud / none!';
@@ -2810,30 +2983,32 @@
         const bankSub = a.sso === 'separated' ? 'Standalone + 2FA' : a.sso === 'mixed' ? 'Mixed SSO/SMS' : 'Google SSO / SMS!';
 
         const svg = `
-          <svg class="topo-svg" viewBox="0 0 820 300" role="img" aria-label="Identity topology and blast radius graph">
+          <svg class="topo-svg" viewBox="0 0 820 310" role="img" aria-label="Identity topology and blast radius graph">
             <!-- Edges -->
-            ${edge(178, 52, 315, 132, a.keys === 'none', a.keys === 'none' ? 'Phishable' : 'FIDO2')}
-            ${edge(178, 150, 315, 150, a.recoveryEmail !== 'isolated', a.recoveryEmail === 'circular' ? 'LOOP!' : '')}
-            ${edge(178, 248, 315, 168, a.backupCodes !== 'offline_paper', a.backupCodes !== 'offline_paper' ? 'In cloud!' : 'Offline')}
-            ${edge(485, 128, 635, 52, a.vault === 'phone_or_chrome', a.vault === 'phone_or_chrome' ? 'Find Hub wipe!' : 'Decoupled')}
-            ${edge(485, 150, 635, 150, a.vault !== 'independent_clean', a.vault === 'independent_loop' ? 'LOOP!' : '')}
-            ${edge(485, 172, 635, 248, a.sso !== 'separated', a.sso !== 'separated' ? 'SSO blast!' : 'Isolated')}
-            ${edge(400, 182, 400, 232, a.carrier !== 'locked', a.carrier === 'fi_early' ? 'Fi LOOP!' : (a.carrier === 'unlocked' ? 'SIM risk' : 'Locked'))}
+            ${edge(178, 52, 315, 134, a.keys === 'none', a.keys === 'none' ? 'Phishable' : 'FIDO2')}
+            ${edge(400, 74, 400, 120, a.endpoint !== 'hardened', a.endpoint !== 'hardened' ? 'Session risk' : 'DBSC')}
+            ${edge(178, 152, 315, 152, a.recoveryEmail !== 'isolated', a.recoveryEmail === 'circular' ? 'LOOP!' : '')}
+            ${edge(178, 250, 315, 170, a.backupCodes !== 'offline_paper', a.backupCodes !== 'offline_paper' ? 'In cloud!' : 'Offline')}
+            ${edge(485, 130, 635, 52, a.vault === 'phone_or_chrome', a.vault === 'phone_or_chrome' ? 'Find Hub wipe!' : 'Decoupled')}
+            ${edge(485, 152, 635, 152, a.vault !== 'independent_clean', a.vault === 'independent_loop' ? 'LOOP!' : '')}
+            ${edge(485, 174, 635, 250, a.sso !== 'separated', a.sso !== 'separated' ? 'SSO blast!' : 'Isolated')}
+            ${edge(400, 182, 400, 234, a.carrier !== 'locked', a.carrier === 'fi_early' ? 'Fi LOOP!' : (a.carrier === 'unlocked' ? 'SIM risk' : 'Locked'))}
             ${edge(485, 260, 635, 260, a.carrier !== 'locked' && a.sso !== 'separated', (a.carrier !== 'locked' && a.sso !== 'separated') ? 'SMS reset' : '')}
 
             <!-- Left Column: Auth & Offline Recovery -->
-            ${nodeBox(18, 24, 160, 54, 'keys', 'Hardware Keys', keySub)}
-            ${nodeBox(18, 123, 160, 54, 'recovery', 'Recovery Email', recSub)}
-            ${nodeBox(18, 222, 160, 54, 'paper', 'Offline Paper Safe', paperSub)}
+            ${nodeBox(18, 24, 160, 52, 'keys', 'Hardware Keys', keySub)}
+            ${nodeBox(18, 126, 160, 52, 'recovery', 'Recovery Email', recSub)}
+            ${nodeBox(18, 224, 160, 52, 'paper', 'Offline Paper Safe', paperSub)}
 
-            <!-- Center Hub: Google Account & Mobile Carrier -->
-            ${nodeBox(315, 120, 170, 62, 'google', 'Google Account', sim === 'hijack' ? 'COMPROMISED' : (a.keys === 'none' ? 'Push/SMS exposed' : 'FIDO2 protected'))}
-            ${nodeBox(315, 232, 170, 54, 'carrier', 'Mobile Carrier', carSub)}
+            <!-- Center Column: Browser/Session Layer, Google Hub & Mobile Carrier -->
+            ${nodeBox(315, 22, 170, 52, 'browser', 'Browser & Legacy Mail', browserSub)}
+            ${nodeBox(315, 120, 170, 62, 'google', 'Google Account', (sim === 'hijack' || (sim === 'browser' && a.endpoint !== 'hardened')) ? 'COMPROMISED' : (a.keys === 'none' ? 'Push/SMS exposed' : 'FIDO2 protected'))}
+            ${nodeBox(315, 234, 170, 52, 'carrier', 'Mobile Carrier', carSub)}
 
             <!-- Right Column: Devices, Vault & Linked Services -->
-            ${nodeBox(635, 24, 168, 54, 'phone', 'Phone (Find Hub)', sim === 'phone' ? 'WIPED / LOST' : (a.vault === 'phone_or_chrome' ? 'Holds local 2FA!' : 'No sole 2FA'))}
-            ${nodeBox(635, 123, 168, 54, 'vault', 'Password Vault', vaultSub)}
-            ${nodeBox(635, 222, 168, 54, 'banks', 'Banks & Domains', bankSub)}
+            ${nodeBox(635, 24, 168, 52, 'phone', 'Phone (Find Hub)', sim === 'phone' ? 'WIPED / LOST' : (a.vault === 'phone_or_chrome' ? 'Holds local 2FA!' : 'No sole 2FA'))}
+            ${nodeBox(635, 126, 168, 52, 'vault', 'Password Vault', vaultSub)}
+            ${nodeBox(635, 224, 168, 52, 'banks', 'Banks & Domains', bankSub)}
           </svg>
         `;
 
@@ -2897,7 +3072,7 @@
           `;
         }).join('');
 
-        document.getElementById('chain-summary').textContent = `${blockedLinks} of 4 attack links blocked`;
+        document.getElementById('chain-summary').textContent = `${blockedLinks} of ${CHAIN_META.length} attack links blocked`;
       }
 
       function updateNavAndViews(allSteps) {
@@ -3105,6 +3280,8 @@
                     <strong>What this stops:</strong> ${escapeHtml(step.blocks)}
                   </div>
 
+                  ${step.baseline ? `<div class="baseline-ref"><strong>Standards reference:</strong> ${escapeHtml(step.baseline)}</div>` : ''}
+
                   <div class="note-field">
                     <label for="note-${step.id}">Local note (dates or storage locations only—never passwords or codes)</label>
                     <input id="note-${step.id}" type="text" data-note-step="${step.id}" value="${safeNoteAttr}" placeholder="${escapeHtml(step.notePlaceholder)}" autocomplete="off" spellcheck="false" />
@@ -3203,7 +3380,7 @@
 
         resEl.innerHTML = `
           <section class="card">
-            <h3 class="card-title">4-disaster survival matrix</h3>
+            <h3 class="card-title">5-disaster survival matrix</h3>
             <div class="disaster-list">
               ${disasters.map(d => `
                 <div class="disaster-row ${d.status}">
@@ -3500,13 +3677,15 @@
             ${section3}
 
             <div class="paper-sec">
-              <h2>4. Carrier, Device &amp; Blast-Radius Verification</h2>
+              <h2>4. Endpoint, Carrier &amp; Blast-Radius Verification</h2>
               <div class="paper-box">
-                <div class="paper-checkline">[ ] SIM-swap lock and port-out / number lock enabled on <strong>${carrierName}</strong></div>
-                <div class="paper-checkline">[ ] Unique carrier Account PIN set (stored in independent password manager)</div>
+                <div class="paper-checkline">[ ] Clean browser profile (minimal extensions, DBSC Chrome 146/147+), Gmail POP/IMAP &amp; App Passwords off</div>
+                <div class="paper-checkline">[ ] Phone lock-screen sensitive notifications hidden${state.androidUser ? ' &amp; Android Developer Options / USB debugging (ADB) OFF' : ''}</div>
+                <div class="paper-checkline">[ ] SIM-swap lock, port-out lock, and unique Account PIN enabled on <strong>${carrierName}</strong></div>
                 <div class="paper-checkline">[ ] ${state.androidUser ? 'Android Find Hub audited—no critical 2FA lives exclusively on the phone' : 'Confirmed login & recovery work even without your phone present'}</div>
                 <div class="paper-checkline">[ ] Banking, domain registrars, and critical services removed from SMS 2FA and Google SSO</div>
-                ${isWorkspace ? '<div class="paper-checkline">[ ] Brand Account Owner / Workspace Super Admin separated from daily inbox</div>' : ''}
+                ${isWorkspace ? '<div class="paper-checkline">[ ] Brand Account Owner / Super Admin separated &amp; domain DMARC p=reject enabled</div>' : ''}
+                <div class="paper-line"><span>Offline Google Takeout Backup Location &amp; Date:</span><span class="paper-blank"></span></div>
                 <div class="paper-line"><span>Next 6-Month Audit Date:</span><span class="paper-blank"></span></div>
               </div>
             </div>
@@ -3588,12 +3767,13 @@
         const nowStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
         const uid = `account-hardening-audit-${ymd}@local.playbook`;
         const desc = [
-          '5-Minute Account Hardening Semi-Annual Audit:',
+          '10-Minute Account Hardening Semi-Annual Audit:',
           '1. Test your offline backup FIDO2 hardware key in a private browser window.',
-          '2. Sign out stale sessions at myaccount.google.com/device-activity.',
-          '3. Revoke unused OAuth apps at myaccount.google.com/connections.',
-          '4. Check Gmail Forwarding and Filters for anything unexpected.',
-          '5. Confirm carrier SIM-swap lock and port-out lock are still active.'
+          '2. Audit browser extensions on your Google/banking profile and confirm Chrome is updated.',
+          '3. Sign out stale sessions at myaccount.google.com/device-activity.',
+          '4. Revoke unused OAuth apps at myaccount.google.com/connections.',
+          '5. Check Gmail Forwarding, Filters, POP/IMAP, and Delegates for anything unexpected.',
+          '6. Confirm carrier SIM-swap lock & port-out lock are active and refresh offline Takeout backup.'
         ].join('\\n');
 
         const ics = [
@@ -3769,7 +3949,7 @@
         const btn = e.target.closest('.seg-btn');
         if (!btn) return;
         state.accountType = btn.dataset.account;
-        if (state.accountType === 'workspace') state.expanded[16] = true;
+        if (state.accountType === 'workspace') state.expanded[20] = true;
         saveState();
         renderAll();
       });
@@ -3779,7 +3959,7 @@
         if (!btn) return;
         state.mode = btn.dataset.mode;
         state.expanded[3] = true;
-        state.expanded[5] = true;
+        state.expanded[8] = true;
         saveState();
         renderAll();
       });
@@ -3788,7 +3968,7 @@
         const btn = e.target.closest('.carrier-pill');
         if (!btn) return;
         state.carrier = btn.dataset.carrier;
-        state.expanded[9] = true;
+        state.expanded[13] = true;
         saveState();
         renderAll();
       });
@@ -3796,6 +3976,7 @@
       document.getElementById('android-toggle').addEventListener('click', () => {
         state.androidUser = !state.androidUser;
         state.expanded[7] = true;
+        state.expanded[10] = true;
         saveState();
         renderAll();
       });
@@ -3925,7 +4106,7 @@
         const done = allSteps.filter(s => !!state.completed[s.id]).length;
         const blocked = CHAIN_META.filter(link => allSteps.filter(s => s.pillar === link.phaseId).every(s => !!state.completed[s.id])).length;
         const simPassed = SIM_SCENARIOS.filter(s => state.simAnswers[s.id] === s.correctIndex).length;
-        const text = `Account Hardening Playbook: ${done}/${allSteps.length} steps complete, ${blocked}/4 attack links blocked, ${simPassed}/${SIM_SCENARIOS.length} phishing drills passed — https://eric-rolph.github.io/account-hardening-playbook/`;
+        const text = `Account Hardening Playbook: ${done}/${allSteps.length} steps complete, ${blocked}/${CHAIN_META.length} attack links blocked, ${simPassed}/${SIM_SCENARIOS.length} phishing drills passed — https://eric-rolph.github.io/account-hardening-playbook/`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
             setStatus('Readiness summary copied (zero secrets included).', false);
@@ -3938,7 +4119,7 @@
       document.getElementById('btn-export').addEventListener('click', () => {
         const payload = {
           playbook: 'account-hardening-playbook',
-          version: 3,
+          version: 4,
           exportedAt: new Date().toISOString(),
           state: {
             completed: state.completed,
