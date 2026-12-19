@@ -107,6 +107,26 @@ if (scriptMatches.length !== 1) {
         errors.push(`Unit test failed (OAuth scope decoder): got verdict=${tOauth.verdict}`);
       }
 
+      const tUpload = analyzeSuspiciousUrl('https://accounts.google.com/o/oauth2/v2/auth?client_id=123.apps.googleusercontent.com&scope=https://www.googleapis.com/auth/youtube.upload');
+      if (!tUpload.oauth || tUpload.oauth.scopes.length !== 1 || tUpload.oauth.scopes[0].severity !== 'med') {
+        errors.push(`Unit test failed (narrower youtube.upload scope shadowed): got ${JSON.stringify(tUpload.oauth)}`);
+      }
+
+      const tThirdPartyScope = analyzeSuspiciousUrl('https://accounts.google.com/o/oauth2/v2/auth?scope=https://example.com/profile-sync');
+      if (!tThirdPartyScope.oauth || !tThirdPartyScope.oauth.scopes[0].label.startsWith('Unlisted')) {
+        errors.push(`Unit test failed (third-party scope false positive): got ${JSON.stringify(tThirdPartyScope.oauth)}`);
+      }
+
+      const tOpenRedirect = analyzeSuspiciousUrl('https://accounts.google.com/Logout?continue=https://phishing.example/login');
+      if (tOpenRedirect.verdict === 'ok' || !tOpenRedirect.findings.some(f => f.text.includes('phishing.example'))) {
+        errors.push(`Unit test failed (Google open-redirect bypass): got verdict=${tOpenRedirect.verdict}`);
+      }
+
+      const tUserContent = analyzeSuspiciousUrl('https://sites.google.com/view/account-recovery-check');
+      if (tUserContent.verdict === 'ok') {
+        errors.push(`Unit test failed (sites.google.com given ok verdict): got verdict=${tUserContent.verdict}`);
+      }
+
       const tJs = analyzeSuspiciousUrl('javascript:alert(1)');
       if (tJs.verdict !== 'danger') {
         errors.push(`Unit test failed (javascript: URI): got verdict=${tJs.verdict}`);
@@ -148,4 +168,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`Security verification PASSED (${urlMatches.length} outbound links allowlisted, 6 URL/OAuth forensic unit tests passed, ${TOTAL_STEPS} steps synced, strict CSP intact, zero external assets).`);
+console.log(`Security verification PASSED (${urlMatches.length} outbound links allowlisted, 10 URL/OAuth forensic unit tests passed, ${TOTAL_STEPS} steps synced, strict CSP intact, zero external assets).`);

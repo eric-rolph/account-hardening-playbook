@@ -1399,6 +1399,8 @@
       const VALID_FILTERS = new Set(['all', 'today', 'remaining', 'completed']);
       const VALID_THEMES = new Set(['light', 'dark']);
       const MAX_STEP_ID = 20;
+      const MAX_TRIAGE_ID = 6;
+      const MAX_SIM_ID = 5;
 
       let activePrintSheet = 'recovery';
       let topoSimMode = 'normal'; // 'normal' | 'hijack' | 'browser' | 'phone' | 'simswap'
@@ -1470,7 +1472,7 @@
           }
         }
         if (rawObj.triageDone && typeof rawObj.triageDone === 'object') {
-          for (let i = 1; i <= 6; i++) {
+          for (let i = 1; i <= MAX_TRIAGE_ID; i++) {
             if (rawObj.triageDone[i] === true) clean.triageDone[i] = true;
           }
         }
@@ -1498,7 +1500,7 @@
           });
         }
         if (rawObj.simAnswers && typeof rawObj.simAnswers === 'object') {
-          for (let i = 1; i <= 6; i++) {
+          for (let i = 1; i <= MAX_SIM_ID; i++) {
             const v = rawObj.simAnswers[i];
             if (Number.isInteger(v) && v >= 0 && v <= 3) clean.simAnswers[i] = v;
           }
@@ -1540,23 +1542,58 @@
         'google.com', 'youtube.com', 'googleapis.com', 'gstatic.com', 'g.co'
       ]);
 
+      // Shared Google user-content / hosting origins where third parties can publish pages
+      const USER_CONTENT_GOOGLE_HOSTS = new Set([
+        'sites.google.com', 'storage.googleapis.com', 'script.google.com',
+        'docs.google.com', 'drive.google.com', 'colab.research.google.com'
+      ]);
+
+      // Ordered narrower-first so sub-scopes (e.g. youtube.upload) are never shadowed by broader ones.
       const OAUTH_SCOPE_CATALOG = [
-        { match: 'https://mail.google.com', severity: 'high', label: 'FULL GMAIL TAKEOVER: Read, compose, send, and permanently delete all email.' },
+        { match: 'https://mail.google.com', exactUrl: true, severity: 'high', label: 'FULL GMAIL TAKEOVER: Read, compose, send, and permanently delete all email.' },
         { match: 'auth/gmail.modify', severity: 'high', label: 'GMAIL MODIFY: Read, label, trash, and send mail on your behalf.' },
         { match: 'auth/gmail.send', severity: 'high', label: 'GMAIL SEND: Send emails directly from your address.' },
         { match: 'auth/gmail.settings', severity: 'high', label: 'GMAIL SETTINGS: Create forwarding rules and silent filters.' },
         { match: 'auth/gmail.readonly', severity: 'med', label: 'GMAIL READ-ONLY: Read all messages and password-reset codes in your inbox.' },
+        { match: 'auth/drive.readonly', severity: 'med', label: 'GOOGLE DRIVE READ-ONLY: Read files stored in your Google Drive.' },
+        { match: 'auth/drive.file', severity: 'info', label: 'GOOGLE DRIVE PER-FILE: Access only specific Drive files you explicitly open with this app.' },
         { match: 'auth/drive', severity: 'high', label: 'GOOGLE DRIVE ACCESS: View, edit, or delete files in your Google Drive.' },
         { match: 'auth/youtube.force-ssl', severity: 'high', label: 'FULL YOUTUBE MANAGEMENT: Edit, upload, or delete videos and channel settings.' },
-        { match: 'auth/youtube', severity: 'high', label: 'YOUTUBE ACCOUNT MANAGEMENT: Manage videos, playlists, and channel account.' },
         { match: 'auth/youtube.upload', severity: 'med', label: 'YOUTUBE UPLOAD: Upload new videos directly to your channel.' },
+        { match: 'auth/youtube.readonly', severity: 'med', label: 'YOUTUBE READ-ONLY: View your YouTube account, playlists, and analytics.' },
+        { match: 'auth/youtube', severity: 'high', label: 'YOUTUBE ACCOUNT MANAGEMENT: Manage videos, playlists, and channel account.' },
         { match: 'auth/yt-analytics.readonly', severity: 'med', label: 'YOUTUBE ANALYTICS READ: Read revenue/audience analytics (safer to export a static PDF instead).' },
         { match: 'auth/contacts', severity: 'med', label: 'CONTACTS ACCESS: Read or modify your entire address book.' },
         { match: 'auth/cloud-platform', severity: 'high', label: 'GOOGLE CLOUD FULL ACCESS: Manage cloud projects, billing, and infrastructure.' },
-        { match: 'openid', severity: 'info', label: 'Basic sign-in identifier (OpenID).' },
-        { match: 'email', severity: 'info', label: 'View your email address.' },
-        { match: 'profile', severity: 'info', label: 'View your basic profile name and photo.' }
+        { match: 'openid', exactToken: true, severity: 'info', label: 'Basic sign-in identifier (OpenID).' },
+        { match: 'email', exactToken: true, severity: 'info', label: 'View your email address.' },
+        { match: 'profile', exactToken: true, severity: 'info', label: 'View your basic profile name and photo.' }
       ];
+
+      function matchOAuthScope(rawScope) {
+        const s = String(rawScope || '').trim().replace(/\/+$/, '');
+        if (!s) return null;
+        let normalizedGoogle = null;
+        try {
+          if (/^https?:\/\//i.test(s)) {
+            const u = new URL(s);
+            if (u.hostname.toLowerCase() === 'www.googleapis.com') {
+              normalizedGoogle = u.pathname.replace(/^\/+|\/+$/g, '');
+            }
+          }
+        } catch (e) { /* treat as raw token */ }
+
+        for (const item of OAUTH_SCOPE_CATALOG) {
+          if (item.exactUrl) {
+            if (s.toLowerCase() === item.match) return item;
+          } else if (item.exactToken) {
+            if (s === item.match || normalizedGoogle === `auth/userinfo.${item.match}`) return item;
+          } else if (s === item.match || normalizedGoogle === item.match) {
+            return item;
+          }
+        }
+        return null;
+      }
 
       const SAMPLE_URLS = {
         subdomain: 'https://accounts.google.com.analytics-partner-verify.example/ServiceLogin?continue=https://studio.youtube.com',
@@ -1617,6 +1654,7 @@
         const host = parsed.hostname.toLowerCase();
         const rootDomain = getRegistrableDomain(host);
         const isOfficialGoogle = OFFICIAL_GOOGLE_ROOTS.has(rootDomain);
+        const isUserContentGoogle = USER_CONTENT_GOOGLE_HOSTS.has(host);
 
         // 1. Userinfo '@' spoofing check
         if (parsed.username || parsed.password || /https?:\/\/[^/?#]*@/i.test(trimmed)) {
@@ -1658,13 +1696,19 @@
           });
         }
 
-        // 6. Lookalike brand impersonation check
+        // 6. Lookalike brand impersonation & user-content hosting check
         const brandKeywords = ['google', 'gmail', 'youtube', 'studio', 'accounts', 'oauth', 'workspace', 'signin', 'security'];
         const matchedBrandWords = brandKeywords.filter(w => host.includes(w));
         if (!isOfficialGoogle && matchedBrandWords.length > 0) {
           findings.push({
             severity: 'high',
             text: `Domain impersonation alert: the true destination domain is "${rootDomain}", NOT google.com or youtube.com—even though "${matchedBrandWords.join(', ')}" appears in the hostname.`
+          });
+        }
+        if (isUserContentGoogle) {
+          findings.push({
+            severity: 'med',
+            text: `Shared Google hosting surface (${host}): third parties can publish pages, files, or scripts here. Never treat it as an official Google sign-in or security portal.`
           });
         }
 
@@ -1677,12 +1721,14 @@
         }
 
         // 8. Nested redirect / continue parameters pointing off-domain
-        ['redirect', 'url', 'next', 'continue', 'dest', 'target'].forEach(param => {
+        ['redirect', 'redirect_url', 'url', 'next', 'continue', 'dest', 'target', 'q'].forEach(param => {
           const val = parsed.searchParams.get(param);
           if (val && /^https?:\/\//i.test(val)) {
             try {
-              const nestedHost = new URL(val).hostname.toLowerCase();
-              if (!OFFICIAL_GOOGLE_ROOTS.has(getRegistrableDomain(nestedHost)) && !isOfficialGoogle) {
+              const nestedUrl = new URL(val);
+              const nestedHost = nestedUrl.hostname.toLowerCase();
+              const nestedRoot = getRegistrableDomain(nestedHost);
+              if (!OFFICIAL_GOOGLE_ROOTS.has(nestedRoot) || USER_CONTENT_GOOGLE_HOSTS.has(nestedHost)) {
                 findings.push({
                   severity: 'med',
                   text: `Contains nested "${param}=" redirect referencing "${nestedHost}".`
@@ -1702,7 +1748,7 @@
         if (scopeRaw || /oauth2|\/o\/oauth/i.test(parsed.pathname)) {
           const rawScopes = (scopeRaw || '').split(/[\s,+]+/).map(s => s.trim()).filter(Boolean);
           const decodedScopes = rawScopes.map(s => {
-            const found = OAUTH_SCOPE_CATALOG.find(item => s === item.match || s.includes(item.match));
+            const found = matchOAuthScope(s);
             return found
               ? { raw: s, severity: found.severity, label: found.label }
               : { raw: s, severity: 'med', label: `Unlisted third-party OAuth permission scope: ${s}` };
@@ -1758,10 +1804,14 @@
           verdictBody = oauth && isOfficialGoogle
             ? 'Even though the host is accounts.google.com, the requested scopes or offline refresh token hand dangerous control over your account to a third-party app.'
             : 'Do NOT click or sign in. Close the email, open your own browser bookmark manually, and verify any request directly from inside your official dashboard.';
-        } else if (isOfficialGoogle && !hasMed && !oauth) {
+        } else if (isOfficialGoogle && !isUserContentGoogle && !hasMed && !oauth) {
           verdict = 'ok';
           verdictTitle = `Official ${rootDomain} hostname (still verify by typing or bookmarking)`;
           verdictBody = 'No spoofing tricks or dangerous OAuth scopes were found in this string. As a habit, open your own bookmarked dashboard rather than clicking emailed links.';
+        } else if (isOfficialGoogle && isUserContentGoogle) {
+          verdict = 'warn';
+          verdictTitle = `Shared Google hosting surface (${host}) — verify who authored it`;
+          verdictBody = 'Pages on sites.google.com, storage.googleapis.com, script.google.com, or Drive/Docs can be published by anyone. Do not treat them as official Google login or support pages.';
         } else if (isOfficialGoogle && oauth) {
           verdict = 'warn';
           verdictTitle = 'Google OAuth consent request — inspect redirect & scopes carefully';
@@ -2638,11 +2688,21 @@
       // =====================================================================
       // LIVE NON-DESTRUCTIVE LOCAL WEBAUTHN HARDWARE KEY TESTER (STEP 2)
       // =====================================================================
+      function getWebAuthnRpId() {
+        const host = String(location.hostname || '').trim().toLowerCase();
+        // WebAuthn requires a valid domain string (empty on file://, invalid on raw IPv6 brackets)
+        if (!host || host.startsWith('[') || /^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
+          return null;
+        }
+        return host;
+      }
+
       async function runLocalKeyRegistrationTest() {
-        if (!window.isSecureContext || typeof window.PublicKeyCredential === 'undefined' || !navigator.credentials) {
+        const rpId = getWebAuthnRpId();
+        if (!window.isSecureContext || typeof window.PublicKeyCredential === 'undefined' || !navigator.credentials || !rpId) {
           keyTestLog = {
             kind: 'warn',
-            msg: 'Physical key testing requires HTTPS in a WebAuthn browser. Open https://eric-rolph.github.io/account-hardening-playbook/ in Chrome, Firefox, Edge, or Safari to test your physical key.'
+            msg: 'Physical key testing requires HTTPS or http://localhost on a named host (file:// and raw IP origins cannot run WebAuthn). Open https://eric-rolph.github.io/account-hardening-playbook/ or serve locally on http://localhost in Chrome, Firefox, Edge, or Safari.'
           };
           renderAll();
           return;
@@ -2658,7 +2718,7 @@
 
           const cred = await navigator.credentials.create({
             publicKey: {
-              rp: { name: 'Account Hardening Playbook (Local Test)', id: location.hostname },
+              rp: { name: 'Account Hardening Playbook (Local Test)', id: rpId },
               user: { id: userId, name: 'local-test', displayName: 'Local Hardware Key Test' },
               challenge,
               pubKeyCredParams: [
@@ -2705,10 +2765,16 @@
           const challenge = new Uint8Array(32);
           crypto.getRandomValues(challenge);
 
+          const rpId = getWebAuthnRpId();
+          if (!rpId) {
+            keyTestLog = { kind: 'warn', msg: 'Open over HTTPS or http://localhost to run WebAuthn assertion verification.' };
+            renderAll();
+            return;
+          }
           const assertion = await navigator.credentials.get({
             publicKey: {
               challenge,
-              rpId: location.hostname,
+              rpId,
               allowCredentials: [{ type: 'public-key', id: ephemeralCredId }],
               userVerification: 'discouraged',
               timeout: 60000
@@ -2761,7 +2827,7 @@
       }
 
       function buildLiveKeyTesterHtml() {
-        const canRun = window.isSecureContext && typeof window.PublicKeyCredential !== 'undefined';
+        const canRun = Boolean(window.isSecureContext && typeof window.PublicKeyCredential !== 'undefined' && getWebAuthnRpId());
         const logHtml = keyTestLog
           ? `<div class="key-test-log ${keyTestLog.kind}">${escapeHtml(keyTestLog.msg)}</div>`
           : '';
@@ -2775,7 +2841,7 @@
               <button type="button" class="btn btn-sm btn-primary" data-key-test="create">${canRun ? '1. Test Key Tap' : 'Check Browser Support'}</button>
               <button type="button" class="btn btn-sm btn-ok" data-key-test="get" ${ephemeralCredId ? '' : 'disabled'}>2. Test Sign-In Tap</button>
               <span style="font-size: 0.78rem; color: var(--ink-muted);">
-                ${canRun ? 'WebAuthn ready on this HTTPS page' : 'Open over HTTPS to run live tap test'}
+                ${canRun ? 'WebAuthn ready on this secure origin' : 'Open over HTTPS or http://localhost to run live tap test'}
               </span>
             </div>
             ${logHtml}
@@ -3411,6 +3477,7 @@
           <div style="margin-top: 16px;">
             <h4 style="margin: 0 0 8px; font-size: 0.92rem;">Decoded OAuth permission request</h4>
             <div class="kv-grid" style="margin-top: 0;">
+              <div class="kv-cell"><span class="kv-label">App Client ID</span><span class="kv-val">${escapeHtml(res.oauth.clientId)}</span></div>
               <div class="kv-cell"><span class="kv-label">Access type</span><span class="kv-val">${escapeHtml(res.oauth.accessType)}</span></div>
               <div class="kv-cell"><span class="kv-label">Token redirect destination</span><span class="kv-val">${escapeHtml(res.oauth.redirectUri)}</span></div>
             </div>
@@ -3760,8 +3827,12 @@
       }
 
       function downloadIcsReminder() {
-        const dt = new Date();
-        dt.setMonth(dt.getMonth() + 6);
+        const now = new Date();
+        const targetMonthIndex = now.getMonth() + 6;
+        const targetYear = now.getFullYear() + Math.floor(targetMonthIndex / 12);
+        const targetMonth = targetMonthIndex % 12;
+        const lastDayOfTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+        const dt = new Date(targetYear, targetMonth, Math.min(now.getDate(), lastDayOfTargetMonth));
         const pad = n => String(n).padStart(2, '0');
         const ymd = `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}`;
         const nowStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
@@ -4123,11 +4194,13 @@
           exportedAt: new Date().toISOString(),
           state: {
             completed: state.completed,
+            triageDone: state.triageDone,
             notes: state.notes,
             carrier: state.carrier,
             androidUser: state.androidUser,
             mode: state.mode,
             accountType: state.accountType,
+            keyDevices: state.keyDevices,
             auditor: state.auditor,
             simAnswers: state.simAnswers
           }
