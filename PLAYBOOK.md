@@ -2,7 +2,7 @@
 
 An independent, step-by-step security checklist for hardening a Google Account against real-time phishing proxies, remote Android wipe lockouts, carrier SIM swaps, and SSO takeover cascades.
 
-> **Interactive web version (zero external requests, printable recovery sheet):**
+> **Interactive web version (zero external requests, lockout-loop auditor, 5-scenario phishing drill, printable sheets, `.ics` audit reminder):**
 > https://eric-rolph.github.io/account-hardening-playbook/ (or open `index.html` locally offline)
 
 ---
@@ -15,7 +15,8 @@ Act in this order from a clean device you already trust:
 2. **Sign out all unknown devices:** Open `myaccount.google.com/device-activity` and sign out every session you do not physically hold in front of you.
 3. **Inspect recovery settings and security keys:** Check `myaccount.google.com/recovery/email`, your recovery phone, and `Passkeys and security keys`. Remove anything you did not add.
 4. **Revoke unknown OAuth apps and check Gmail filters:** Check `myaccount.google.com/connections`. In Gmail settings, inspect **Forwarding and POP/IMAP** and **Filters and Blocked Addresses** for silent forwarding or delete rules.
-5. **Check linked accounts:** Review recent activity on financial, domain, or social services that used Google SSO or sent password resets to that inbox.
+5. **Check Android Find Hub and Brand Account / Workspace roles:** Verify no remote lock or erase command was sent and check YouTube Brand Account permissions or Workspace admin logs for newly added managers.
+6. **Check linked accounts:** Review recent activity on financial, domain, or social services that used Google SSO or sent password resets to that inbox.
 
 ---
 
@@ -25,7 +26,7 @@ Stops real-time Adversary-in-the-Middle (AiTM) phishing proxies that defeat push
 
 ### Step 1 — Acquire at least two FIDO2 hardware security keys `[Critical]`
 - Buy at least two FIDO2-compatible hardware keys directly from the manufacturer or an authorized reseller (examples: Yubico Security Key NFC / YubiKey 5 Series, Google Titan Security Key, Token2, SoloKeys).
-- Match your connectors (USB-C + NFC covers most laptops and phones; add USB-A if needed).
+- Match your connectors (USB-C + NFC covers most laptops and phones; add USB-A if needed; NFC works directly on iPhone 7 and newer). Most people only need the ~$25–$30 FIDO2-only key rather than the ~$55+ multi-protocol model.
 - Assign **Key 1** to daily carry and **Key 2** to strictly offline storage (safe, lockbox, or trusted off-site location).
 - **Why push prompts fail:** Tapping a matching number on your phone is push 2FA, not a passkey. A live phishing proxy relays the prompt while you sit on a lookalike domain. A FIDO2 hardware key validates the real domain cryptographically and refuses to sign on spoofed hosts. Unlike a phone, a physical key cannot be remotely wiped.
 
@@ -42,7 +43,7 @@ Choose the mode that matches your workflow:
   - **Where to go:** `https://landing.google.com/advancedprotection/`
   - Enroll using your **two physical FIDO2 hardware keys** (not solely a phone passkey, which remains vulnerable to device loss or wipe).
   - Blocks phishable 2FA fallbacks (SMS, voice, standard push prompts), blocks unverified third-party apps from reading Gmail/Drive, turns on deep Gmail phishing checks, and enforces stricter Chrome download screening.
-  - Trade-offs: Unverified email clients or niche OAuth apps requesting broad Gmail/Drive permissions are blocked; losing all keys requires a multi-day identity verification recovery process.
+  - Trade-offs: Unverified email clients or niche OAuth apps requesting broad Gmail/Drive permissions are blocked; losing all keys requires a multi-day identity verification recovery process (or admin recovery on Google Workspace).
 - **Option B — Manual Hardware Key Hardening (Flexible):**
   - **Where to go:** `https://myaccount.google.com/signinoptions/twosv`
   - Remove SMS and voice phone numbers as second-step methods after confirming both keys work.
@@ -128,6 +129,10 @@ Prevents a single compromised inbox from cascading across every linked service.
 - Bookmark core dashboards (`myaccount.google.com`, `studio.youtube.com`, banks, registrars) directly in your browser.
 - Never enter credentials, tap a security key, or approve an OAuth analytics/permissions request by clicking a link in an email or chat message.
 - When a partner legitimately needs reports or dashboard access, open your own bookmark and export a PDF/screenshot or assign a scoped role directly inside the official dashboard.
+
+### Step 16 — Separate Super Admin / Brand Account Owner from your daily inbox `[Critical for Creators & Workspace]`
+- **YouTube creators:** Put your channel on a Brand Account. Assign *Primary Owner* to a dedicated hardened account whose email is never published or used for daily web browsing, and grant *Manager* or *Editor* role to your daily upload account (Managers cannot delete the channel or transfer ownership).
+- **Google Workspace:** Keep a dedicated *Super Admin* account locked behind two FIDO2 hardware keys and use a separate non-admin account for daily email and browsing.
 
 ---
 

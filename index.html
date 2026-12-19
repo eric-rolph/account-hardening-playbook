@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="description" content="Independent interactive security checklist to harden a Google Account against real-time phishing proxies, remote Android wipe lockouts, SIM swaps, and SSO takeovers." />
-  <title>Account Hardening Playbook — Anti-Phishing &amp; Anti-Lockout Guide</title>
+  <meta name="description" content="Independent interactive security playbook, lockout-loop auditor, and safe phishing simulator for hardening a Google Account against real-time phishing proxies, remote Android wipe lockouts, carrier SIM swaps, and SSO takeovers." />
+  <title>Account Hardening Playbook — Anti-Phishing &amp; Anti-Lockout System</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -32,7 +32,7 @@
       --danger-soft: #fdeceb;
       --danger-border: #f5b5b0;
       --shadow-sm: 0 1px 2px rgba(16, 32, 51, 0.05);
-      --shadow-md: 0 6px 20px rgba(16, 32, 51, 0.08);
+      --shadow-md: 0 8px 24px rgba(16, 32, 51, 0.1);
       --radius-sm: 6px;
       --radius-md: 10px;
       --radius-lg: 14px;
@@ -64,7 +64,7 @@
       --danger-soft: rgba(244, 106, 96, 0.14);
       --danger-border: rgba(244, 106, 96, 0.38);
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
     *, *::before, *::after {
@@ -101,7 +101,7 @@
       color: var(--accent);
     }
 
-    button, input {
+    button, input, select {
       font: inherit;
       color: inherit;
     }
@@ -111,32 +111,20 @@
       outline-offset: 2px;
     }
 
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    /* Top utility strip */
     .shell {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 20px 24px 56px;
+      padding: 20px 24px 60px;
     }
 
+    /* Header */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px 24px;
-      padding-bottom: 20px;
+      padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -167,7 +155,7 @@
 
     .brand h1 {
       margin: 0;
-      font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+      font-size: clamp(1.38rem, 2.3vw, 1.82rem);
       font-weight: 750;
       letter-spacing: -0.025em;
       line-height: 1.2;
@@ -176,7 +164,7 @@
     .brand-subtitle {
       margin: 6px 0 0;
       color: var(--ink-secondary);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       max-width: 62ch;
     }
 
@@ -187,20 +175,21 @@
       gap: 8px;
     }
 
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink);
-      font-size: 0.875rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
       text-decoration: none;
       line-height: 1.2;
     }
@@ -208,6 +197,11 @@
     .btn:hover {
       background: var(--surface-subtle);
       border-color: var(--ink-muted);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.81rem;
     }
 
     .btn-primary {
@@ -252,13 +246,13 @@
       padding: 8px 10px;
     }
 
-    /* Signature Hero: Interactive 4-Link Attack Chain */
+    /* Signature Hero: 4-Link Attack Chain */
     .chain-panel {
-      margin-top: 22px;
+      margin-top: 20px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 20px 22px 22px;
+      padding: 18px 20px 20px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -268,19 +262,19 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 8px 20px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .chain-header h2 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.03rem;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
 
     .chain-header p {
       margin: 0;
-      font-size: 0.875rem;
+      font-size: 0.86rem;
       color: var(--ink-muted);
     }
 
@@ -295,14 +289,28 @@
       text-align: left;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 14px 15px;
+      gap: 7px;
+      padding: 13px 14px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       background: var(--surface-subtle);
       cursor: pointer;
-      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
       position: relative;
+    }
+
+    .chain-node:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .chain-node[data-status="exposed"] { border-top: 3px solid var(--danger); }
+    .chain-node[data-status="partial"] { border-top: 3px solid var(--warn); }
+    .chain-node[data-status="blocked"] {
+      border-top: 3px solid var(--ok);
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      border-top-color: var(--ok);
     }
 
     @media (min-width: 1021px) {
@@ -323,26 +331,6 @@
       }
     }
 
-    .chain-node:hover {
-      border-color: var(--accent);
-      background: var(--surface-hover);
-    }
-
-    .chain-node[data-status="exposed"] {
-      border-top: 3px solid var(--danger);
-    }
-
-    .chain-node[data-status="partial"] {
-      border-top: 3px solid var(--warn);
-    }
-
-    .chain-node[data-status="blocked"] {
-      border-top: 3px solid var(--ok);
-      background: var(--ok-soft);
-      border-color: var(--ok-border);
-      border-top-color: var(--ok);
-    }
-
     .chain-node-top {
       display: flex;
       align-items: center;
@@ -357,7 +345,7 @@
     }
 
     .chain-status-pill {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
@@ -383,16 +371,16 @@
     }
 
     .chain-node-title {
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       font-weight: 700;
       color: var(--ink);
       line-height: 1.28;
     }
 
     .chain-node-desc {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--ink-secondary);
-      line-height: 1.42;
+      line-height: 1.4;
       flex: 1;
     }
 
@@ -401,9 +389,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-top: 8px;
+      padding-top: 7px;
       border-top: 1px solid var(--border);
       font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
       color: var(--ink-muted);
       font-weight: 600;
     }
@@ -422,19 +411,85 @@
       transition: width 0.25s ease, background-color 0.25s ease;
     }
 
-    /* Two-column Workspace */
+    /* Primary Workspace Navigation Tabs */
+    .view-nav {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .view-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.9rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .view-tab:hover {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .view-tab[aria-selected="true"] {
+      background: var(--surface);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .view-tab-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .view-tab[aria-selected="true"] .view-tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .view-tab-count.count-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .view-tab-count.count-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Views */
+    .view-panel {
+      margin-top: 22px;
+    }
+
+    /* Two-column Checklist Workspace */
     .workspace {
       display: grid;
-      grid-template-columns: 310px minmax(0, 1fr);
-      gap: 28px;
-      margin-top: 26px;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 26px;
       align-items: start;
     }
 
-    /* Sticky Left Rail */
     .rail {
       position: sticky;
-      top: 20px;
+      top: 18px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -450,12 +505,12 @@
 
     .card-title {
       margin: 0 0 12px;
-      font-size: 0.92rem;
+      font-size: 0.93rem;
       font-weight: 700;
       color: var(--ink);
     }
 
-    /* Overall Progress Summary */
+    /* Posture Card */
     .posture-row {
       display: flex;
       align-items: baseline;
@@ -464,7 +519,7 @@
     }
 
     .posture-label {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 750;
       letter-spacing: -0.015em;
     }
@@ -488,12 +543,12 @@
     .progress-fill {
       height: 100%;
       background: var(--accent);
-      transition: width 0.3s ease, background-color 0.3s ease;
+      transition: width 0.28s ease, background-color 0.28s ease;
     }
 
     .posture-hint {
       margin: 10px 0 0;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--ink-secondary);
       line-height: 1.45;
     }
@@ -509,10 +564,40 @@
 
     .control-label {
       display: block;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--ink);
       margin-bottom: 8px;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 8px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.81rem;
+      font-weight: 650;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .seg-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     .mode-stack {
@@ -529,7 +614,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       cursor: pointer;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
     }
 
     .mode-option:hover {
@@ -547,7 +632,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
     }
 
@@ -568,7 +653,7 @@
 
     .mode-option p {
       margin: 4px 0 0;
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       color: var(--ink-secondary);
       line-height: 1.38;
     }
@@ -580,15 +665,14 @@
     }
 
     .carrier-pill {
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 600;
       color: var(--ink-secondary);
       cursor: pointer;
-      transition: all 0.14s ease;
     }
 
     .carrier-pill:hover {
@@ -617,13 +701,13 @@
 
     .switch-copy strong {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
     }
 
     .switch-copy span {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--ink-muted);
       margin-top: 2px;
     }
@@ -662,18 +746,24 @@
       transform: translateX(20px);
     }
 
-    /* Local Data & Backup Card */
-    .tool-row {
+    /* Tools & Local Storage Card */
+    .tool-stack {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 8px;
       margin-top: 10px;
     }
 
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .tool-row .btn {
-      flex: 1 1 auto;
-      font-size: 0.81rem;
-      padding: 7px 10px;
+      flex: 1 1 0;
+      font-size: 0.8rem;
+      padding: 7px 9px;
     }
 
     .local-note {
@@ -695,7 +785,7 @@
       margin-top: 8px;
       font-size: 0.79rem;
       font-weight: 600;
-      min-height: 1.1em;
+      min-height: 1.15em;
     }
 
     .inline-status.ok { color: var(--ok); }
@@ -755,8 +845,8 @@
 
     /* Phase Sections */
     .phase-section {
-      margin-bottom: 30px;
-      scroll-margin-top: 20px;
+      margin-bottom: 28px;
+      scroll-margin-top: 18px;
     }
 
     .phase-head {
@@ -772,20 +862,20 @@
 
     .phase-head h2 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.13rem;
       font-weight: 750;
       letter-spacing: -0.015em;
     }
 
     .phase-head p {
       margin: 3px 0 0;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       color: var(--ink-secondary);
       max-width: 65ch;
     }
 
     .phase-count {
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--ink-secondary);
@@ -802,18 +892,17 @@
       gap: 10px;
     }
 
-    /* Step Card */
     .step-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+      scroll-margin-top: 22px;
     }
 
     .step-card.is-done {
       border-color: var(--ok-border);
-      background: var(--surface);
     }
 
     .step-card.is-android-focus:not(.is-done) {
@@ -821,11 +910,16 @@
       border-left: 4px solid var(--warn);
     }
 
+    .step-card.is-workspace-extra:not(.is-done) {
+      border-color: var(--accent-border);
+      border-left: 4px solid var(--accent);
+    }
+
     .step-row {
       display: flex;
       align-items: flex-start;
       gap: 14px;
-      padding: 15px 16px;
+      padding: 14px 16px;
     }
 
     .step-check {
@@ -841,7 +935,6 @@
       justify-content: center;
       flex-shrink: 0;
       cursor: pointer;
-      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
     }
 
     .step-check:hover {
@@ -883,33 +976,14 @@
       line-height: 1.35;
     }
 
-    .badge-critical {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: var(--danger-border);
-    }
-
-    .badge-high {
-      background: var(--warn-soft);
-      color: var(--warn);
-      border-color: var(--warn-border);
-    }
-
-    .badge-recommended {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent-border);
-    }
-
-    .badge-note {
-      background: var(--ok-soft);
-      color: var(--ok);
-      border-color: var(--ok-border);
-    }
+    .badge-critical { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+    .badge-high { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+    .badge-recommended { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .badge-note { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
 
     .step-title {
       margin: 0;
-      font-size: 1rem;
+      font-size: 0.99rem;
       font-weight: 700;
       line-height: 1.35;
       color: var(--ink);
@@ -923,13 +997,13 @@
 
     .step-summary {
       margin: 4px 0 0;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       color: var(--ink-secondary);
       max-width: 68ch;
     }
 
     .step-actions {
-      margin-top: 10px;
+      margin-top: 9px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -945,7 +1019,7 @@
       background: transparent;
       padding: 4px 0;
       color: var(--accent);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -967,15 +1041,11 @@
     .step-drawer {
       border-top: 1px solid var(--border);
       background: var(--surface-subtle);
-      padding: 16px 18px 18px 56px;
+      padding: 15px 18px 18px 56px;
       border-radius: 0 0 var(--radius-md) var(--radius-md);
       display: flex;
       flex-direction: column;
-      gap: 14px;
-    }
-
-    .step-drawer[hidden] {
-      display: none;
+      gap: 13px;
     }
 
     .path-box {
@@ -987,7 +1057,7 @@
 
     .path-label {
       display: block;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--ink-muted);
       margin-bottom: 3px;
@@ -995,39 +1065,111 @@
 
     .path-box code {
       font-family: var(--font-mono);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--ink);
-      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    /* Embedded Helper Widgets inside Step 1 and Step 9 */
+    .helper-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      max-width: 72ch;
+    }
+
+    .helper-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip-toggle {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .chip-toggle[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .chip-toggle[aria-pressed="true"] {
+      color: #0a1220;
+    }
+
+    .helper-result {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+      margin: 0;
+    }
+
+    .webauthn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      font-size: 0.78rem;
+      font-weight: 650;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .webauthn-pill.supported {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+
+    .webauthn-pill.unsupported {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+    }
+
+    .script-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      color: var(--ink);
+      line-height: 1.48;
+      margin: 0 0 10px;
     }
 
     .callout {
       border-radius: var(--radius-sm);
       padding: 11px 13px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       line-height: 1.5;
       border: 1px solid transparent;
       max-width: 72ch;
     }
 
-    .callout-warn {
-      background: var(--warn-soft);
-      border-color: var(--warn-border);
-      color: var(--ink);
-    }
-
-    .callout-warn strong {
-      color: var(--warn);
-    }
-
-    .callout-blocks {
-      background: var(--ok-soft);
-      border-color: var(--ok-border);
-      color: var(--ink);
-    }
-
-    .callout-blocks strong {
-      color: var(--ok);
-    }
+    .callout-warn { background: var(--warn-soft); border-color: var(--warn-border); color: var(--ink); }
+    .callout-warn strong { color: var(--warn); }
+    .callout-blocks { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ink); }
+    .callout-blocks strong { color: var(--ok); }
+    .callout-danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--ink); }
+    .callout-danger strong { color: var(--danger); }
 
     .step-bullets {
       margin: 0;
@@ -1035,18 +1177,19 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       color: var(--ink);
       max-width: 68ch;
     }
 
     .step-bullets code {
       font-family: var(--font-mono);
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 1px 5px;
       border-radius: 4px;
+      overflow-wrap: anywhere;
     }
 
     .link-row {
@@ -1075,14 +1218,14 @@
 
     .ext-link-host {
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--ink-muted);
       font-weight: 500;
     }
 
     .note-field label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 600;
       color: var(--ink-secondary);
       margin-bottom: 5px;
@@ -1096,40 +1239,499 @@
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     .note-field input::placeholder {
       color: var(--ink-muted);
     }
 
-    /* Empty filter box */
     .empty-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 34px 24px;
+      padding: 32px 24px;
       text-align: center;
     }
 
-    .empty-box[hidden] {
-      display: none;
+    .empty-box h3 { margin: 0 0 6px; font-size: 1.04rem; }
+    .empty-box p { margin: 0 0 14px; color: var(--ink-secondary); font-size: 0.89rem; }
+
+    /* ===================================================================== */
+    /* VIEW 2: LOCKOUT & DEPENDENCY LOOP AUDITOR                             */
+    /* ===================================================================== */
+    .auditor-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 24px;
+      align-items: start;
     }
 
-    .empty-box h3 {
-      margin: 0 0 6px;
-      font-size: 1.05rem;
+    .auditor-intro {
+      margin: 0 0 18px;
+      max-width: 72ch;
     }
 
-    .empty-box p {
-      margin: 0 0 14px;
+    .auditor-intro h2 {
+      margin: 0 0 5px;
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+    }
+
+    .auditor-intro p {
+      margin: 0;
       color: var(--ink-secondary);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
 
-    /* Footer & Trademark / Non-Affiliation Notice */
+    .q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .q-title {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .q-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .q-opt {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.84rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .q-opt:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .q-opt[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 650;
+    }
+
+    .auditor-results {
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .disaster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .disaster-row {
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .disaster-row.pass {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+    }
+
+    .disaster-row.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+    }
+
+    .disaster-row.fail {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .disaster-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .disaster-name {
+      font-size: 0.89rem;
+      font-weight: 700;
+    }
+
+    .disaster-verdict {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .disaster-row.pass .disaster-verdict { color: var(--ok); border-color: var(--ok-border); }
+    .disaster-row.warn .disaster-verdict { color: var(--warn); border-color: var(--warn-border); }
+    .disaster-row.fail .disaster-verdict { color: var(--danger); border-color: var(--danger-border); }
+
+    .disaster-detail {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      line-height: 1.44;
+    }
+
+    .loop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .fix-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fix-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.84rem;
+    }
+
+    /* ===================================================================== */
+    /* VIEW 3: INTERACTIVE ATTACK SIMULATOR                                  */
+    /* ===================================================================== */
+    .sim-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 20px;
+      margin-bottom: 18px;
+    }
+
+    .sim-header h2 {
+      margin: 0 0 5px;
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+    }
+
+    .sim-header p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.92rem;
+      max-width: 68ch;
+    }
+
+    .sim-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      margin-bottom: 12px;
+    }
+
+    .sim-card-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 750;
+    }
+
+    /* Safe Mock Artifact Cards (Zero real brand logos; RFC 2606 .example hosts) */
+    .artifact {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 0.87rem;
+    }
+
+    .artifact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .artifact-tag {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .artifact-body p {
+      margin: 0 0 8px;
+      max-width: 68ch;
+    }
+
+    .artifact-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .artifact-url {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .artifact-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .artifact-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 0.83rem;
+    }
+
+    .artifact-pane h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+    }
+
+    .scope-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.83rem;
+    }
+
+    .scope-danger {
+      color: var(--danger);
+      font-weight: 650;
+    }
+
+    .sim-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-choice {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.88rem;
+      font-weight: 550;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .sim-choice:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .sim-choice.picked-ok {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      font-weight: 650;
+    }
+
+    .sim-choice.picked-bad {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      font-weight: 650;
+    }
+
+    .sim-feedback {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-size: 0.87rem;
+      line-height: 1.52;
+    }
+
+    .sim-feedback.ok {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+    }
+
+    .sim-feedback.bad {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .sim-feedback-head {
+      font-weight: 750;
+      margin-bottom: 5px;
+    }
+
+    .sim-feedback.ok .sim-feedback-head { color: var(--ok); }
+    .sim-feedback.bad .sim-feedback-head { color: var(--danger); }
+
+    .sim-feedback-foot {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* ===================================================================== */
+    /* VIEW 4: EMERGENCY PHISHING FIRST AID                                  */
+    /* ===================================================================== */
+    .triage-panel {
+      max-width: 840px;
+    }
+
+    .triage-banner {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-left: 4px solid var(--danger);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+
+    .triage-banner h2 {
+      margin: 0 0 4px;
+      font-size: 1.15rem;
+      color: var(--danger);
+    }
+
+    .triage-banner p {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--ink);
+    }
+
+    .triage-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .triage-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 15px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .triage-card.is-done {
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+    }
+
+    .triage-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .triage-body h3 {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+    }
+
+    .triage-card.is-done .triage-body h3 {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .triage-body p {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      max-width: 68ch;
+    }
+
+    .triage-body code {
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+    }
+
+    /* Footer */
     .site-footer {
-      margin-top: 44px;
+      margin-top: 46px;
       padding-top: 20px;
       border-top: 1px solid var(--border);
       font-size: 0.82rem;
@@ -1137,7 +1739,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: 86ch;
+      max-width: 88ch;
     }
 
     .site-footer p {
@@ -1157,10 +1759,6 @@
       padding: 18px;
     }
 
-    .modal-backdrop[hidden] {
-      display: none;
-    }
-
     .modal-panel {
       width: 100%;
       max-width: 540px;
@@ -1175,7 +1773,7 @@
     }
 
     .modal-panel.modal-wide {
-      max-width: 790px;
+      max-width: 820px;
     }
 
     .modal-header {
@@ -1206,6 +1804,15 @@
       color: var(--ink-secondary);
     }
 
+    .modal-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
     .modal-body {
       padding: 18px 20px;
       overflow-y: auto;
@@ -1222,77 +1829,16 @@
       background: var(--surface-subtle);
     }
 
-    /* Emergency Triage Steps */
-    .triage-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .triage-item {
-      display: flex;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-    }
-
-    .triage-item > div {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .triage-index {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--danger);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 0.84rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    .triage-item h4 {
-      margin: 0 0 4px;
-      font-size: 0.94rem;
-    }
-
-    .triage-item p {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--ink-secondary);
-      overflow-wrap: break-word;
-    }
-
-    .triage-item code {
-      font-family: var(--font-mono);
-      font-size: 0.81rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 1px 5px;
-      border-radius: 4px;
-      overflow-wrap: anywhere;
-    }
-
-    /* Offline Paper Sheet Styling (both in Preview Modal & Print) */
+    /* Printable Paper Sheet */
     .paper-sheet {
       background: #ffffff;
       color: #102033;
-      padding: 26px 28px;
+      padding: 24px 26px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-family: var(--font-sans);
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.44;
     }
 
     .paper-head {
@@ -1301,8 +1847,8 @@
       align-items: flex-start;
       gap: 16px;
       border-bottom: 2px solid #102033;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
+      padding-bottom: 9px;
+      margin-bottom: 13px;
     }
 
     .paper-head h1 {
@@ -1327,7 +1873,7 @@
     }
 
     .paper-sec {
-      margin-bottom: 13px;
+      margin-bottom: 12px;
     }
 
     .paper-sec h2 {
@@ -1360,9 +1906,7 @@
       font-size: 12px;
     }
 
-    .paper-line:first-child {
-      margin-top: 0;
-    }
+    .paper-line:first-child { margin-top: 0; }
 
     .paper-blank {
       flex: 1;
@@ -1373,7 +1917,7 @@
     .paper-codes {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px 20px;
+      gap: 7px 20px;
       font-family: var(--font-mono);
       font-size: 12px;
     }
@@ -1383,12 +1927,10 @@
       font-size: 12px;
     }
 
-    .paper-checkline:first-child {
-      margin-top: 0;
-    }
+    .paper-checkline:first-child { margin-top: 0; }
 
     .paper-foot {
-      margin-top: 12px;
+      margin-top: 11px;
       padding-top: 8px;
       border-top: 1px solid #cbd5e1;
       font-size: 10.5px;
@@ -1405,27 +1947,28 @@
       .chain-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .workspace {
+      .workspace,
+      .auditor-grid {
         grid-template-columns: 1fr;
       }
-      .rail {
+      .rail,
+      .auditor-results {
         position: static;
       }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .shell {
         padding: 16px 14px 44px;
       }
-      .chain-grid {
+      .chain-grid,
+      .artifact-split,
+      .paper-grid-2,
+      .paper-codes {
         grid-template-columns: 1fr;
       }
       .step-drawer {
         padding: 14px 14px 16px;
-      }
-      .paper-grid-2,
-      .paper-codes {
-        grid-template-columns: 1fr;
       }
       .paper-head {
         flex-direction: column;
@@ -1439,7 +1982,6 @@
       }
     }
 
-    /* Clean Single-Page Print Layout */
     @media print {
       @page {
         margin: 0.45in;
@@ -1467,7 +2009,7 @@
 </head>
 <body>
   <div id="app-shell" class="shell no-print">
-    <!-- Header -->
+    <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
@@ -1479,14 +2021,14 @@
         <div>
           <h1>Account Hardening Playbook</h1>
           <p class="brand-subtitle">
-            An independent, step-by-step checklist for protecting a Google Account against real-time phishing proxies, remote Android wipe lockouts, carrier SIM swaps, and SSO takeover cascades.
+            Independent security checklist, lockout-loop auditor, and phishing drill for protecting a Google Account against real-time phishing proxies, remote Android wipes, SIM swaps, and SSO takeovers.
           </p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button id="btn-triage" type="button" class="btn btn-danger-outline">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="btn-jump-triage" type="button" class="btn btn-danger-outline">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
             <line x1="12" y1="9" x2="12" y2="13" />
             <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -1495,12 +2037,12 @@
         </button>
 
         <button id="btn-print-preview" type="button" class="btn btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 6 2 18 2 18 9" />
             <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
             <rect x="6" y="14" width="12" height="8" />
           </svg>
-          <span>Print Recovery Sheet</span>
+          <span>Print Sheets</span>
         </button>
 
         <button id="btn-theme" type="button" class="btn btn-icon" aria-label="Switch color theme" title="Switch light and dark theme">
@@ -1522,134 +2064,219 @@
       </div>
     </header>
 
-    <!-- Signature Element: Live 4-Link Attack Chain -->
+    <!-- Signature Focal Piece: Interactive 4-Link Attack Chain -->
     <section class="chain-panel" aria-labelledby="chain-heading">
       <div class="chain-header">
         <div>
           <h2 id="chain-heading">How a modern account takeover unfolds</h2>
-          <p>Check off steps below to sever each stage of the attack chain. Select any stage to jump to its phase.</p>
+          <p>Check off steps below to sever each stage of the attack chain. Select any stage to jump straight to its phase.</p>
         </div>
         <div id="chain-summary" class="phase-count">0 of 4 attack links blocked</div>
       </div>
       <div id="chain-grid" class="chain-grid"></div>
     </section>
 
-    <!-- Main Two-Column Workspace -->
-    <div class="workspace">
-      <!-- Left Rail -->
-      <aside class="rail" aria-label="Progress and setup controls">
-        <!-- Overall Progress -->
-        <section class="card" aria-labelledby="posture-heading">
-          <h2 id="posture-heading" class="card-title">Hardening posture</h2>
-          <div class="posture-row">
-            <span id="posture-label" class="posture-label">Exposed</span>
-            <span id="posture-score" class="posture-score">0 / 15 (0%)</span>
-          </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="posture-bar-wrap">
-            <div id="posture-bar" class="progress-fill" style="width: 0%;"></div>
-          </div>
-          <p id="posture-hint" class="posture-hint">
-            Start with Phase 1 and Phase 2 to block real-time phishing proxies and remote-wipe lockouts.
-          </p>
-        </section>
+    <!-- Primary Workspace Navigation -->
+    <nav class="view-nav" role="tablist" aria-label="Playbook tools" id="view-nav">
+      <button type="button" role="tab" class="view-tab" data-view="checklist" aria-selected="true" aria-controls="view-checklist">
+        <span>Hardening Checklist</span>
+        <span id="nav-checklist-count" class="view-tab-count">0/15</span>
+      </button>
+      <button type="button" role="tab" class="view-tab" data-view="auditor" aria-selected="false" aria-controls="view-auditor">
+        <span>Lockout &amp; Loop Auditor</span>
+        <span id="nav-auditor-count" class="view-tab-count">4 risks</span>
+      </button>
+      <button type="button" role="tab" class="view-tab" data-view="simulator" aria-selected="false" aria-controls="view-simulator">
+        <span>Phishing &amp; Attack Drill</span>
+        <span id="nav-sim-count" class="view-tab-count">0/5</span>
+      </button>
+      <button type="button" role="tab" class="view-tab" data-view="triage" aria-selected="false" aria-controls="view-triage">
+        <span>Phishing First Aid</span>
+        <span id="nav-triage-count" class="view-tab-count">6 actions</span>
+      </button>
+    </nav>
 
-        <!-- Setup Customizer -->
-        <section class="card" aria-labelledby="setup-heading">
-          <h2 id="setup-heading" class="card-title">Tailor to your setup</h2>
+    <!-- =================================================================== -->
+    <!-- VIEW 1: INTERACTIVE CHECKLIST                                       -->
+    <!-- =================================================================== -->
+    <div id="view-checklist" class="view-panel" role="tabpanel">
+      <div class="workspace">
+        <!-- Left Rail -->
+        <aside class="rail" aria-label="Progress and setup controls">
+          <section class="card" aria-labelledby="posture-heading">
+            <h2 id="posture-heading" class="card-title">Hardening posture</h2>
+            <div class="posture-row">
+              <span id="posture-label" class="posture-label">Exposed</span>
+              <span id="posture-score" class="posture-score">0 / 15 (0%)</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="posture-bar-wrap">
+              <div id="posture-bar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <p id="posture-hint" class="posture-hint">
+              Start with Phase 1 and Phase 2 to block real-time phishing proxies and remote-wipe lockouts.
+            </p>
+          </section>
 
-          <div class="control-group">
-            <span class="control-label">Hardening mode (updates Steps 3 &amp; 5)</span>
-            <div class="mode-stack" id="mode-selector">
-              <button type="button" class="mode-option" data-mode="app" aria-pressed="true">
-                <div class="mode-option-head">
-                  <span>Advanced Protection Program</span>
-                  <span class="mode-option-tag">Strongest</span>
-                </div>
-                <p>Locks sign-in to hardware keys or passkeys and blocks unverified OAuth apps.</p>
+          <section class="card" aria-labelledby="setup-heading">
+            <h2 id="setup-heading" class="card-title">Tailor to your setup</h2>
+
+            <div class="control-group">
+              <span class="control-label">Account type</span>
+              <div class="seg-control" id="account-type-selector">
+                <button type="button" class="seg-btn" data-account="personal" aria-pressed="true">Personal</button>
+                <button type="button" class="seg-btn" data-account="workspace" aria-pressed="false">Creator / Workspace</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Hardening mode (updates Steps 3 &amp; 5)</span>
+              <div class="mode-stack" id="mode-selector">
+                <button type="button" class="mode-option" data-mode="app" aria-pressed="true">
+                  <div class="mode-option-head">
+                    <span>Advanced Protection Program</span>
+                    <span class="mode-option-tag">Strongest</span>
+                  </div>
+                  <p>Locks sign-in to hardware keys or passkeys and blocks unverified OAuth apps.</p>
+                </button>
+                <button type="button" class="mode-option" data-mode="manual" aria-pressed="false">
+                  <div class="mode-option-head">
+                    <span>Manual hardware keys</span>
+                    <span class="mode-option-tag">Flexible</span>
+                  </div>
+                  <p>Keeps third-party OAuth compatibility and adds printed 8-digit backup codes.</p>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Mobile carrier (updates Phase 3)</span>
+              <div class="carrier-grid" id="carrier-pills">
+                <button type="button" class="carrier-pill" data-carrier="att" aria-pressed="true">AT&amp;T</button>
+                <button type="button" class="carrier-pill" data-carrier="verizon" aria-pressed="false">Verizon</button>
+                <button type="button" class="carrier-pill" data-carrier="tmobile" aria-pressed="false">T-Mobile</button>
+                <button type="button" class="carrier-pill" data-carrier="fi" aria-pressed="false">Google Fi</button>
+                <button type="button" class="carrier-pill" data-carrier="other" aria-pressed="false">Other US / MVNO</button>
+                <button type="button" class="carrier-pill" data-carrier="intl" aria-pressed="false">International</button>
+              </div>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-copy">
+                <strong>I use an Android phone</strong>
+                <span>Highlights Find Hub remote-wipe defense in Step 7</span>
+              </div>
+              <button id="android-toggle" type="button" class="switch" role="switch" aria-checked="true" aria-label="I use an Android phone">
+                <span class="switch-knob"></span>
               </button>
-              <button type="button" class="mode-option" data-mode="manual" aria-pressed="false">
-                <div class="mode-option-head">
-                  <span>Manual hardware keys</span>
-                  <span class="mode-option-tag">Flexible</span>
-                </div>
-                <p>Keeps third-party OAuth compatibility and adds printed 8-digit backup codes.</p>
-              </button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="local-heading">
+            <h2 id="local-heading" class="card-title">Maintenance &amp; local data</h2>
+            <p class="local-note">
+              Zero external network requests. Checkboxes and notes stay strictly in browser <code>localStorage</code>. Never type passwords, PINs, or backup codes into notes.
+            </p>
+            <div class="tool-stack">
+              <button id="btn-download-ics" type="button" class="btn">Add 6-Month Audit Reminder (.ics)</button>
+              <div class="tool-row">
+                <button id="btn-export" type="button" class="btn">Export JSON</button>
+                <button id="btn-import" type="button" class="btn">Import JSON</button>
+                <input id="file-import" type="file" accept="application/json,.json" hidden />
+              </div>
+              <div class="tool-row">
+                <button id="btn-copy-summary" type="button" class="btn">Copy Summary</button>
+                <button id="btn-reset-trigger" type="button" class="btn btn-subtle">Reset</button>
+              </div>
+            </div>
+            <div id="io-status" class="inline-status" role="status" aria-live="polite"></div>
+          </section>
+        </aside>
+
+        <!-- Main Checklist Stream -->
+        <main class="main-col">
+          <div class="toolbar">
+            <div class="filter-group" id="filter-bar" role="group" aria-label="Filter checklist steps">
+              <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All steps</button>
+              <button type="button" class="filter-tab" data-filter="remaining" aria-pressed="false">Remaining</button>
+              <button type="button" class="filter-tab" data-filter="completed" aria-pressed="false">Completed</button>
+            </div>
+            <div class="toolbar-right">
+              <button id="btn-expand-all" type="button" class="btn btn-subtle">Expand all</button>
+              <button id="btn-collapse-all" type="button" class="btn btn-subtle">Collapse all</button>
             </div>
           </div>
 
-          <div class="control-group">
-            <span class="control-label">Mobile carrier (updates Phase 3)</span>
-            <div class="carrier-grid" id="carrier-pills">
-              <button type="button" class="carrier-pill" data-carrier="att" aria-pressed="true">AT&amp;T</button>
-              <button type="button" class="carrier-pill" data-carrier="verizon" aria-pressed="false">Verizon</button>
-              <button type="button" class="carrier-pill" data-carrier="tmobile" aria-pressed="false">T-Mobile</button>
-              <button type="button" class="carrier-pill" data-carrier="fi" aria-pressed="false">Google Fi</button>
-              <button type="button" class="carrier-pill" data-carrier="other" aria-pressed="false">Other US / MVNO</button>
-              <button type="button" class="carrier-pill" data-carrier="intl" aria-pressed="false">International</button>
-            </div>
-          </div>
+          <div id="checklist-container"></div>
 
-          <div class="switch-row">
-            <div class="switch-copy">
-              <strong>I use an Android phone</strong>
-              <span>Highlights Find Hub remote-wipe defense in Step 7</span>
-            </div>
-            <button id="android-toggle" type="button" class="switch" role="switch" aria-checked="true" aria-label="I use an Android phone">
-              <span class="switch-knob"></span>
-            </button>
+          <div id="empty-state" class="empty-box" hidden>
+            <h3 id="empty-state-title">No steps match this filter</h3>
+            <p id="empty-state-desc">Switch back to "All steps" to review your checklist.</p>
+            <button id="btn-show-all" type="button" class="btn">Show all steps</button>
           </div>
-        </section>
-
-        <!-- Local Storage & Backup Controls -->
-        <section class="card" aria-labelledby="local-heading">
-          <h2 id="local-heading" class="card-title">Offline &amp; private</h2>
-          <p class="local-note">
-            This page makes zero external network requests. Checkboxes and notes stay inside your browser's <code>localStorage</code>. Never type passwords, PINs, or backup codes into notes.
-          </p>
-          <div class="tool-row">
-            <button id="btn-export" type="button" class="btn">Export JSON</button>
-            <button id="btn-import" type="button" class="btn">Import JSON</button>
-            <input id="file-import" type="file" accept="application/json,.json" hidden />
-          </div>
-          <div class="tool-row">
-            <button id="btn-reset-trigger" type="button" class="btn btn-subtle" style="width: 100%; justify-content: center;">Reset checklist progress</button>
-          </div>
-          <div id="io-status" class="inline-status" role="status" aria-live="polite"></div>
-        </section>
-      </aside>
-
-      <!-- Main Checklist Stream -->
-      <main class="main-col">
-        <div class="toolbar">
-          <div class="filter-group" id="filter-bar" role="group" aria-label="Filter checklist steps">
-            <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All steps</button>
-            <button type="button" class="filter-tab" data-filter="remaining" aria-pressed="false">Remaining</button>
-            <button type="button" class="filter-tab" data-filter="completed" aria-pressed="false">Completed</button>
-          </div>
-          <div class="toolbar-right">
-            <button id="btn-expand-all" type="button" class="btn btn-subtle">Expand all</button>
-            <button id="btn-collapse-all" type="button" class="btn btn-subtle">Collapse all</button>
-          </div>
-        </div>
-
-        <div id="checklist-container"></div>
-
-        <div id="empty-state" class="empty-box" hidden>
-          <h3 id="empty-state-title">No steps match this filter</h3>
-          <p id="empty-state-desc">Switch back to "All steps" to review your checklist.</p>
-          <button id="btn-show-all" type="button" class="btn">Show all steps</button>
-        </div>
-
-        <footer class="site-footer">
-          <p>
-            <strong>Independence and trademark notice:</strong> Account Hardening Playbook is an independent, open-source community guide released under the MIT License. It is not affiliated with, sponsored by, or endorsed by Google LLC or any other company mentioned. Google, Gmail, Google Account, Google Fi, YouTube, Android, Find Hub, YubiKey, AT&amp;T, Verizon, T-Mobile, Proton, Fastmail, Bitwarden, 1Password, Apple, iCloud, Cloudflare, and SimpleLogin are trademarks of their respective owners and are used here strictly for informational identification.
-          </p>
-          <p>
-            <strong>No warranty:</strong> Menu labels and carrier policies change over time. Verify security actions directly on official account portals before removing backup sign-in methods.
-          </p>
-        </footer>
-      </main>
+        </main>
+      </div>
     </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: ZERO-KNOWLEDGE LOCKOUT & DEPENDENCY LOOP AUDITOR            -->
+    <!-- =================================================================== -->
+    <div id="view-auditor" class="view-panel" role="tabpanel" hidden>
+      <div class="auditor-intro">
+        <h2>Lockout &amp; circular-dependency auditor</h2>
+        <p>Describe how your account is wired today—no emails, passwords, or secrets required. The auditor tests your setup against four failure modes and flags hidden lockout loops.</p>
+      </div>
+      <div class="auditor-grid">
+        <div id="auditor-questions" class="q-list"></div>
+        <aside id="auditor-results" class="auditor-results" aria-live="polite"></aside>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: SAFE INTERACTIVE PHISHING & ATTACK DRILL                    -->
+    <!-- =================================================================== -->
+    <div id="view-simulator" class="view-panel" role="tabpanel" hidden>
+      <div class="sim-header">
+        <div>
+          <h2>Safe phishing &amp; takeover drill</h2>
+          <p>Practice spotting real-time phishing proxies, number-matching prompt traps, over-scoped OAuth requests, and remote-wipe lockouts. All domains shown use reserved fictional <code>.example</code> hostnames.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span id="sim-score-pill" class="phase-count">0 of 5 passed</span>
+          <button id="btn-sim-reset" type="button" class="btn btn-sm">Reset drill</button>
+        </div>
+      </div>
+      <div id="sim-list" class="sim-list"></div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: EMERGENCY PHISHING FIRST AID                                -->
+    <!-- =================================================================== -->
+    <div id="view-triage" class="view-panel" role="tabpanel" hidden>
+      <div class="triage-panel">
+        <div class="triage-banner">
+          <h2>First aid: if you think you just approved a phish</h2>
+          <p>Work through these six steps in order from a clean device you already trust. Check off each item as you finish it. Speed matters most in the first five minutes.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+          <span id="triage-progress" class="phase-count">0 of 6 completed</span>
+          <div style="display: flex; gap: 8px;">
+            <button id="btn-print-firstaid" type="button" class="btn btn-sm">Print First-Aid Card</button>
+            <button id="btn-triage-reset" type="button" class="btn btn-sm btn-subtle">Clear checks</button>
+          </div>
+        </div>
+        <ol id="triage-list" class="triage-list"></ol>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <p>
+        <strong>Independence and trademark notice:</strong> Account Hardening Playbook is an independent, open-source community guide released under the MIT License. It is not affiliated with, sponsored by, or endorsed by Google LLC or any other company mentioned. Google, Gmail, Google Account, Google Workspace, Google Fi, YouTube, Android, Find Hub, YubiKey, AT&amp;T, Verizon, T-Mobile, Proton, Fastmail, Bitwarden, 1Password, Apple, iCloud, Cloudflare, and SimpleLogin are trademarks of their respective owners and are used strictly in plain text for informational identification.
+      </p>
+      <p>
+        <strong>No warranty:</strong> Menu labels, carrier apps, and service policies change over time. Always verify actions directly on official account portals before removing backup sign-in methods.
+      </p>
+    </footer>
   </div>
 
   <!-- Reset Confirmation Modal -->
@@ -1658,13 +2285,13 @@
       <div class="modal-header">
         <div>
           <h3 id="reset-title">Reset checklist progress?</h3>
-          <p>Clears all checked steps and saved notes on this browser.</p>
+          <p>Clears all checked checklist steps and saved notes in this browser.</p>
         </div>
         <button id="btn-reset-close" type="button" class="btn btn-subtle" aria-label="Close">Close</button>
       </div>
       <div class="modal-body">
-        <p style="margin: 0; color: var(--ink-secondary); font-size: 0.92rem;">
-          Your setup selections (hardening mode, carrier, Android switch, and theme) will stay intact, but all 15 step checkmarks and personal notes will be removed from local storage.
+        <p style="margin: 0; color: var(--ink-secondary); font-size: 0.91rem;">
+          Your setup choices (account type, hardening mode, carrier, Android switch, and theme) remain untouched. All checklist checkmarks and personal notes will be cleared from local storage.
         </p>
       </div>
       <div class="modal-footer">
@@ -1674,74 +2301,22 @@
     </div>
   </div>
 
-  <!-- Emergency Triage Modal -->
-  <div id="triage-modal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="triage-title">
-    <div class="modal-panel modal-wide">
-      <div class="modal-header">
-        <div>
-          <h3 id="triage-title">First aid: if you think you just approved a phish</h3>
-          <p>Act in this order from a clean device you already trust. Speed matters most in the first five minutes.</p>
-        </div>
-        <button id="btn-triage-close" type="button" class="btn btn-subtle" aria-label="Close">Close</button>
-      </div>
-      <div class="modal-body">
-        <ol class="triage-list">
-          <li class="triage-item">
-            <span class="triage-index">1</span>
-            <div>
-              <h4>Change your Google Account password immediately</h4>
-              <p>Type <code>myaccount.google.com/security</code> directly into a clean browser (never click a link in email). Set a new unique password you have never used anywhere else.</p>
-            </div>
-          </li>
-          <li class="triage-item">
-            <span class="triage-index">2</span>
-            <div>
-              <h4>Sign out all unknown devices and sessions</h4>
-              <p>Open <code>myaccount.google.com/device-activity</code> and sign out every session you do not physically hold in front of you. Attackers keep working through stolen session cookies even after a scare unless revoked.</p>
-            </div>
-          </li>
-          <li class="triage-item">
-            <span class="triage-index">3</span>
-            <div>
-              <h4>Inspect recovery settings, passkeys, and backup codes</h4>
-              <p>Check <code>myaccount.google.com/recovery/email</code>, your recovery phone, and <code>Passkeys and security keys</code>. Remove any key, prompt device, or recovery address you did not add, and refresh backup codes if you use Manual mode.</p>
-            </div>
-          </li>
-          <li class="triage-item">
-            <span class="triage-index">4</span>
-            <div>
-              <h4>Revoke new third-party OAuth apps and check Gmail forwarding filters</h4>
-              <p>Visit <code>myaccount.google.com/connections</code> to revoke unknown apps. In Gmail Settings, inspect <strong>Forwarding and POP/IMAP</strong> and <strong>Filters and Blocked Addresses</strong>—attackers often add silent auto-forwarding or trash rules for security alerts.</p>
-            </div>
-          </li>
-          <li class="triage-item">
-            <span class="triage-index">5</span>
-            <div>
-              <h4>Check linked financial, domain, and social accounts</h4>
-              <p>If any critical service used "Sign in with Google" or had password-reset emails going to that Gmail inbox, review its recent activity and rotate its password once your Google Account is secured.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-      <div class="modal-footer">
-        <a href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Google Security</a>
-        <button id="btn-triage-done" type="button" class="btn">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Print Preview Modal -->
+  <!-- Print Preview Modal (2 Sheets: Offline Paper Recovery Sheet + Phishing First-Aid Card) -->
   <div id="print-modal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="print-title">
     <div class="modal-panel modal-wide">
       <div class="modal-header">
         <div>
-          <h3 id="print-title">Offline Paper Recovery Sheet</h3>
-          <p>Print this blank form and fill it out by hand with a pen. Keep it offline in a safe or lockbox.</p>
+          <h3 id="print-title">Printable Offline Sheets</h3>
+          <p>Print blank recovery forms to fill in by hand with a pen, or print the one-page first-aid card for your desk or family.</p>
         </div>
         <div style="display: flex; gap: 8px; flex-shrink: 0;">
-          <button id="btn-trigger-print" type="button" class="btn btn-primary">Print sheet</button>
+          <button id="btn-trigger-print" type="button" class="btn btn-primary">Print selected sheet</button>
           <button id="btn-print-close" type="button" class="btn">Close</button>
         </div>
+      </div>
+      <div class="modal-tabs" id="print-tab-bar">
+        <button type="button" class="filter-tab" data-print-sheet="recovery" aria-pressed="true">Offline Recovery Sheet</button>
+        <button type="button" class="filter-tab" data-print-sheet="firstaid" aria-pressed="false">Phishing First-Aid &amp; Golden Rules Card</button>
       </div>
       <div class="modal-body" style="background: var(--surface-subtle);">
         <div id="print-preview-container"></div>
@@ -1749,30 +2324,48 @@
     </div>
   </div>
 
-  <!-- Actual Print-Only Target -->
+  <!-- Print-Only Target -->
   <div id="print-sheet"></div>
 
   <script>
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'account_hardening_playbook_v2';
+      const STORAGE_KEY = 'account_hardening_playbook_v3';
+      const LEGACY_STORAGE_KEY = 'account_hardening_playbook_v2';
+      const VALID_VIEWS = new Set(['checklist', 'auditor', 'simulator', 'triage']);
       const VALID_MODES = new Set(['app', 'manual']);
+      const VALID_ACCOUNTS = new Set(['personal', 'workspace']);
       const VALID_CARRIERS = new Set(['att', 'verizon', 'tmobile', 'fi', 'other', 'intl']);
       const VALID_FILTERS = new Set(['all', 'remaining', 'completed']);
       const VALID_THEMES = new Set(['light', 'dark']);
-      const TOTAL_STEPS = 15;
+      const MAX_STEP_ID = 16;
+
+      let activePrintSheet = 'recovery';
 
       function defaultState() {
         return {
+          view: 'checklist',
           completed: {},
+          triageDone: {},
           notes: {},
           expanded: { 1: true },
           carrier: 'att',
           androidUser: true,
           mode: 'app',
+          accountType: 'personal',
           filter: 'all',
-          theme: 'light'
+          theme: 'light',
+          keyDevices: { usbc: true, usba: false, lightning: false, nfc: true },
+          auditor: {
+            keys: 'none',
+            recoveryEmail: 'gmail_or_none',
+            vault: 'phone_or_chrome',
+            backupCodes: 'cloud_or_none',
+            carrier: 'unlocked',
+            sso: 'heavy'
+          },
+          simAnswers: {}
         };
       }
 
@@ -1785,23 +2378,39 @@
           .replace(/'/g, '&#39;');
       }
 
+      const VALID_AUDITOR = {
+        keys: new Set(['none', 'one', 'two_same', 'two_split']),
+        recoveryEmail: new Set(['gmail_or_none', 'circular', 'isolated']),
+        vault: new Set(['phone_or_chrome', 'independent_loop', 'independent_clean']),
+        backupCodes: new Set(['cloud_or_none', 'offline_paper']),
+        carrier: new Set(['fi_early', 'unlocked', 'locked']),
+        sso: new Set(['heavy', 'mixed', 'separated'])
+      };
+
       function sanitizeState(rawObj) {
         const clean = defaultState();
         if (!rawObj || typeof rawObj !== 'object') return clean;
 
+        if (VALID_VIEWS.has(rawObj.view)) clean.view = rawObj.view;
         if (VALID_MODES.has(rawObj.mode)) clean.mode = rawObj.mode;
+        if (VALID_ACCOUNTS.has(rawObj.accountType)) clean.accountType = rawObj.accountType;
         if (VALID_CARRIERS.has(rawObj.carrier)) clean.carrier = rawObj.carrier;
         if (VALID_FILTERS.has(rawObj.filter)) clean.filter = rawObj.filter;
         if (VALID_THEMES.has(rawObj.theme)) clean.theme = rawObj.theme;
         if (typeof rawObj.androidUser === 'boolean') clean.androidUser = rawObj.androidUser;
 
         if (rawObj.completed && typeof rawObj.completed === 'object') {
-          for (let i = 1; i <= TOTAL_STEPS; i++) {
+          for (let i = 1; i <= MAX_STEP_ID; i++) {
             if (rawObj.completed[i] === true) clean.completed[i] = true;
           }
         }
+        if (rawObj.triageDone && typeof rawObj.triageDone === 'object') {
+          for (let i = 1; i <= 6; i++) {
+            if (rawObj.triageDone[i] === true) clean.triageDone[i] = true;
+          }
+        }
         if (rawObj.notes && typeof rawObj.notes === 'object') {
-          for (let i = 1; i <= TOTAL_STEPS; i++) {
+          for (let i = 1; i <= MAX_STEP_ID; i++) {
             if (typeof rawObj.notes[i] === 'string' && rawObj.notes[i].length > 0) {
               clean.notes[i] = rawObj.notes[i].slice(0, 400);
             }
@@ -1809,8 +2418,24 @@
         }
         if (rawObj.expanded && typeof rawObj.expanded === 'object') {
           clean.expanded = {};
-          for (let i = 1; i <= TOTAL_STEPS; i++) {
+          for (let i = 1; i <= MAX_STEP_ID; i++) {
             if (rawObj.expanded[i] === true) clean.expanded[i] = true;
+          }
+        }
+        if (rawObj.keyDevices && typeof rawObj.keyDevices === 'object') {
+          ['usbc', 'usba', 'lightning', 'nfc'].forEach(k => {
+            if (typeof rawObj.keyDevices[k] === 'boolean') clean.keyDevices[k] = rawObj.keyDevices[k];
+          });
+        }
+        if (rawObj.auditor && typeof rawObj.auditor === 'object') {
+          Object.keys(VALID_AUDITOR).forEach(k => {
+            if (VALID_AUDITOR[k].has(rawObj.auditor[k])) clean.auditor[k] = rawObj.auditor[k];
+          });
+        }
+        if (rawObj.simAnswers && typeof rawObj.simAnswers === 'object') {
+          for (let i = 1; i <= 5; i++) {
+            const v = rawObj.simAnswers[i];
+            if (Number.isInteger(v) && v >= 0 && v <= 3) clean.simAnswers[i] = v;
           }
         }
         return clean;
@@ -1818,9 +2443,11 @@
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultState();
-          return sanitizeState(JSON.parse(raw));
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+          const loaded = raw ? sanitizeState(JSON.parse(raw)) : defaultState();
+          const hashView = (location.hash || '').replace('#', '').trim();
+          if (VALID_VIEWS.has(hashView)) loaded.view = hashView;
+          return loaded;
         } catch (err) {
           return defaultState();
         }
@@ -1836,6 +2463,9 @@
 
       let state = loadState();
 
+      // =====================================================================
+      // DATA: CARRIERS, CHAIN, TRIAGE, AUDITOR, SIMULATOR
+      // =====================================================================
       const CARRIER_DATA = {
         att: {
           name: 'AT&T',
@@ -1848,7 +2478,7 @@
             'Confirm that every line on your plan shows the lock active, and keep your extra wireless security passcode enabled.'
           ],
           step9Warning: null,
-          step10Note: 'Use a unique AT&T Wireless Passcode (never reused on bank cards, voicemail, or phone unlock).'
+          step10Note: 'Use a unique AT&T Wireless Passcode never reused on bank cards, voicemail, or phone unlock.'
         },
         verizon: {
           name: 'Verizon',
@@ -1884,7 +2514,7 @@
             'Open <code>fi.google.com/account</code> in a browser and authenticate with your hardware security key.',
             'Go to <strong>Phone settings > Privacy &amp; security > Number lock</strong> and toggle it ON.'
           ],
-          step9Warning: 'Order-of-operations warning for Google Fi: Because Google Fi authenticates through your Google Account, enabling Number Lock before you secure backup hardware keys and isolated recovery can trap your phone number if you ever get locked out.',
+          step9Warning: 'Order-of-operations warning for Google Fi: Because Google Fi authenticates through your Google Account, enabling Number Lock before securing backup hardware keys and isolated recovery can trap your phone number if you get locked out.',
           step10Note: 'Google Fi relies on your Google Account login rather than a traditional telecom PIN—your hardware keys and isolated recovery path serve as your carrier lock.'
         },
         other: {
@@ -1893,8 +2523,8 @@
           step9Path: 'Carrier app or web portal > Security / Line settings (or request by phone/chat support)',
           step9Steps: [
             'Under FCC anti-SIM-swap rules, US wireless carriers must provide free account locks against unauthorized SIM changes and number port-outs.',
-            'Check your carrier or MVNO app (such as Mint Mobile, Visible, US Mobile, Cricket, or Metro) for <strong>Number Lock</strong>, <strong>Line Lock</strong>, <strong>Port-Out Freeze</strong>, or <strong>SIM Swap Lock</strong>.',
-            'If the switch is not exposed in the app, contact customer support and explicitly ask them to activate a <strong>Port-Out Freeze</strong> and <strong>SIM Change Lock</strong> on every line.'
+            'Check your carrier or MVNO app (Mint Mobile, Visible, US Mobile, Cricket, Metro, etc.) for <strong>Number Lock</strong>, <strong>Line Lock</strong>, <strong>Port-Out Freeze</strong>, or <strong>SIM Swap Lock</strong>.',
+            'If the switch is not exposed in the app, contact support using the script below and ask them to activate a <strong>Port-Out Freeze</strong> and <strong>SIM Change Lock</strong> on every line.'
           ],
           step9Warning: null,
           step10Note: 'Ask support to add a custom verbal or account security passcode (6 to 15 characters where supported) required before any SIM reissue.'
@@ -1913,40 +2543,335 @@
         }
       };
 
+      const CARRIER_SUPPORT_SCRIPT =
+        'Hi — I would like to add the maximum anti-SIM-swap protections available on all lines of my account. Please enable (1) a SIM-change / eSIM reissue block, (2) a Number Lock / Port-Out Freeze, and (3) a custom account security PIN/passcode required before any SIM swap or port-out request can be processed. Can you confirm all three are active on my account today?';
+
       const CHAIN_META = [
         {
           phaseId: 1,
           stage: 'Link 1',
           title: 'Real-time phishing sign-in',
-          desc: 'A spoofed login proxy captures password + phone number-matching prompt in real time.',
-          countermeasure: 'Broken by FIDO2 keys & locked fallbacks'
+          desc: 'A spoofed login proxy captures password + phone number-matching prompt in real time.'
         },
         {
           phaseId: 2,
           stage: 'Link 2',
           title: 'Remote wipe & recovery lockout',
-          desc: 'Hijacked account triggers Android wipe, deletes stored codes, and traps the owner out.',
-          countermeasure: 'Broken by offline keys/codes & isolated recovery'
+          desc: 'Hijacked account triggers Android wipe, deletes stored codes, and traps the owner out.'
         },
         {
           phaseId: 3,
           stage: 'Link 3',
           title: 'Phone number hijack',
-          desc: 'Attackers swap or port your SIM to intercept SMS resets for banks and services.',
-          countermeasure: 'Broken by carrier locks & non-SMS 2FA'
+          desc: 'Attackers swap or port your SIM to intercept SMS resets for banks and services.'
         },
         {
           phaseId: 4,
           stage: 'Link 4',
           title: 'Cross-account cascade',
-          desc: 'One compromised inbox unlocks every SSO-linked service and password-reset target.',
-          countermeasure: 'Broken by SSO removal, aliases & bookmarks'
+          desc: 'One compromised inbox unlocks every SSO-linked service and password-reset target.'
+        }
+      ];
+
+      const TRIAGE_STEPS = [
+        {
+          id: 1,
+          title: 'Change your Google Account password from a clean, trusted device',
+          body: 'Type <code>myaccount.google.com/security</code> directly into a clean browser (never follow an emailed link). Set a brand-new, unique password stored in an independent password manager.',
+          link: { label: 'Open Google Security', url: 'https://myaccount.google.com/security', host: 'myaccount.google.com' }
+        },
+        {
+          id: 2,
+          title: 'Sign out every unknown device and active browser session',
+          body: 'Open <code>myaccount.google.com/device-activity</code> and click Sign out on every laptop, phone, or browser session you do not physically hold in front of you. Stolen session cookies stay live until explicitly signed out.',
+          link: { label: 'Open Device Activity', url: 'https://myaccount.google.com/device-activity', host: 'myaccount.google.com' }
+        },
+        {
+          id: 3,
+          title: 'Inspect recovery email, recovery phone, passkeys, and backup codes',
+          body: 'Check <code>myaccount.google.com/recovery/email</code>, your recovery phone, and <strong>Passkeys and security keys</strong>. Remove any device, key, or email you did not add. If in Manual mode, refresh your 8-digit backup codes so older ones invalidate immediately.',
+          link: { label: 'Check Recovery Email', url: 'https://myaccount.google.com/recovery/email', host: 'myaccount.google.com' }
+        },
+        {
+          id: 4,
+          title: 'Revoke unknown OAuth apps and audit Gmail forwarding and filters',
+          body: 'Open <code>myaccount.google.com/connections</code> and revoke any unfamiliar app. Then open Gmail Settings (gear icon) and inspect <strong>Forwarding and POP/IMAP</strong> and <strong>Filters and Blocked Addresses</strong>—attackers frequently hide rules that forward mail or auto-trash security alerts.',
+          link: { label: 'Check Third-Party Connections', url: 'https://myaccount.google.com/connections', host: 'myaccount.google.com' }
+        },
+        {
+          id: 5,
+          title: 'Check Android Find Hub and YouTube / Workspace roles (if applicable)',
+          body: 'If you have an Android phone, verify your phone was not issued a lock/erase command and keep offline backups of authenticator seeds. Creators and admins: check Brand Account permissions and Workspace admin logs for newly added managers.',
+          link: null
+        },
+        {
+          id: 6,
+          title: 'Check linked banks, domain registrars, and SSO services',
+          body: 'Review recent login and transfer activity on any bank, brokerage, domain registrar, or cloud host that used "Sign in with Google" or received reset emails at that Gmail address, then rotate those passwords.',
+          link: null
+        }
+      ];
+
+      const AUDITOR_QUESTIONS = [
+        {
+          key: 'keys',
+          title: '1. Physical FIDO2 hardware security keys on your Google Account',
+          options: [
+            { value: 'none', label: 'None (relying on password + phone push prompts or SMS)' },
+            { value: 'one', label: '1 physical key only (no offline backup key)' },
+            { value: 'two_same', label: '2+ physical keys, both kept in the same bag/desk' },
+            { value: 'two_split', label: '2+ physical keys stored in separate physical locations (daily + safe/off-site)' }
+          ]
+        },
+        {
+          key: 'recoveryEmail',
+          title: '2. Where your Google recovery email is hosted',
+          options: [
+            { value: 'gmail_or_none', label: 'Not set, or points to another Gmail account' },
+            { value: 'circular', label: 'Non-Google email, but its own recovery/login loops back to Gmail' },
+            { value: 'isolated', label: 'Isolated non-Google provider (e.g., Proton, Fastmail, own domain) secured independently' }
+          ]
+        },
+        {
+          key: 'vault',
+          title: '3. Where your passwords and TOTP authenticator codes live',
+          options: [
+            { value: 'phone_or_chrome', label: 'Chrome/Google Password Manager or local-only authenticator on my Android phone' },
+            { value: 'independent_loop', label: 'Independent password manager, but it logs in or recovers via my Gmail address' },
+            { value: 'independent_clean', label: 'Independent password manager with its own hardware keys and offline Emergency Kit' }
+          ]
+        },
+        {
+          key: 'backupCodes',
+          title: '4. Where offline recovery codes or key-recovery records are kept',
+          options: [
+            { value: 'cloud_or_none', label: 'Saved in Google Drive / Gmail / Photos, or none recorded offline' },
+            { value: 'offline_paper', label: 'Printed/handwritten on paper in a safe or lockbox (outside Google services)' }
+          ]
+        },
+        {
+          key: 'carrier',
+          title: '5. Mobile carrier lock status',
+          options: [
+            { value: 'fi_early', label: 'Google Fi Number Lock ON, but Phases 1 & 2 offline recovery are not finished yet' },
+            { value: 'unlocked', label: 'No SIM-swap lock or port-out freeze active (or default/weak account PIN)' },
+            { value: 'locked', label: 'SIM-swap lock + port-out / number lock ON + unique random carrier PIN' }
+          ]
+        },
+        {
+          key: 'sso',
+          title: '6. How you sign in to banks, domain registrars, and critical services',
+          options: [
+            { value: 'heavy', label: 'Many critical accounts use "Sign in with Google" or SMS text codes' },
+            { value: 'mixed', label: 'Some migrated, still a few sensitive accounts on Google SSO or SMS' },
+            { value: 'separated', label: 'Standalone unique passwords + hardware key/TOTP + aliased public emails' }
+          ]
+        }
+      ];
+
+      const SIM_SCENARIOS = [
+        {
+          id: 1,
+          title: 'Scenario 1: The realistic sponsor analytics request',
+          badge: 'AiTM Phishing Proxy',
+          artifactType: 'email',
+          headerLeft: 'From: partnerships@northwind-media.example',
+          headerRight: 'Subject: Q1 Sponsorship — $6,500 Campaign (Need Audience Metrics)',
+          body: [
+            'Hi! We loved your latest tutorial series and have a $6,500 flat-rate Q1 integration budget ready to book this week.',
+            'Our agency media-buying desk verifies channel demographics through our partner analytics connector before issuing the contract. Please sign in here so our dashboard can verify 90-day audience regions:'
+          ],
+          urlPreview: 'https://studio-analytics-verify.example/oauth/google-signin',
+          choices: [
+            'Click the link, sign in with Google, and approve the verification so you do not lose the deal.',
+            'Close the link, open your own bookmarked YouTube Studio dashboard, and email them an exported PDF/screenshot of audience regions instead.',
+            'Open the link in an Incognito window so your main browser cookies stay safe while signing in.'
+          ],
+          correctIndex: 1,
+          explanationOk: 'Spot on. Legitimate sponsors never need a live OAuth sign-in through an external domain. Opening your own bookmark and exporting a static PDF or screenshot gives them everything they need with zero credential or token risk.',
+          explanationBad: 'Even in an Incognito window, typing your password into studio-analytics-verify.example hands both your credentials and your post-2FA session cookie directly to a live Adversary-in-the-Middle proxy.',
+          relatedStep: 15
+        },
+        {
+          id: 2,
+          title: 'Scenario 2: Why tapping a "matching number" on your phone fails',
+          badge: 'Push 2FA vs. FIDO2',
+          artifactType: 'split',
+          leftTitle: 'Browser tab you clicked from email',
+          leftBody: 'Address bar shows <code>accounts-signin-check.example</code>. The page displays: <strong>"Check your phone and tap 47 to verify it is you."</strong>',
+          rightTitle: 'Notification buzzing on your phone',
+          rightBody: 'A real Google Prompt pops up asking: <strong>"Trying to sign in? Tap 47."</strong> Because the attacker\'s proxy is forwarding Google\'s real login in real time, the number matches!',
+          choices: [
+            'Tap 47 because the number matches what is on my screen—that proves it is genuine.',
+            'Tap "No, it is not me", close the tab, and realize why FIDO2 hardware keys beat push prompts.',
+            'Wait 30 seconds and request an SMS code instead.'
+          ],
+          correctIndex: 1,
+          explanationOk: 'Exactly right. Number-matching push prompts prove only that the real login page and the phishing proxy are talking in real time. A physical FIDO2 hardware key checks the actual browser origin cryptographically: seeing accounts-signin-check.example instead of accounts.google.com, the key flatly refuses to sign.',
+          explanationBad: 'Both tapping 47 and entering an SMS code hand the attacker a live authenticated session cookie. The phishing proxy sits in the middle and relays matching numbers and SMS codes in milliseconds. Only domain-bound FIDO2 hardware keys refuse spoofed domains.',
+          relatedStep: 1
+        },
+        {
+          id: 3,
+          title: 'Scenario 3: The "Try another way" downgrade trap',
+          badge: 'Fallback Lockdown',
+          artifactType: 'email',
+          headerLeft: 'Your setup: 2 YubiKeys registered + SMS still enabled as backup',
+          headerRight: 'Attack attempt in progress',
+          body: [
+            'You bought two FIDO2 hardware keys and registered both on your Google Account—great! However, you left your phone number enabled for SMS codes and kept standard push prompts active.',
+            'An attacker tricks you on a phishing proxy, clicks <strong>"Try another way"</strong> on the sign-in screen, skips the security key prompt, and triggers an SMS code or phone prompt instead.'
+          ],
+          urlPreview: 'Fallback selected by attacker: "Get a verification code by text message" or "Tap Yes on phone"',
+          choices: [
+            'Having two hardware keys registered automatically prevents attackers from using SMS or push prompts.',
+            'Registering keys alone is not enough—you must enroll in Advanced Protection (or strip weak SMS/voice fallbacks and treat unexpected push prompts as attacks).',
+            'Disable 2-Step Verification temporarily when traveling so you do not get locked out.'
+          ],
+          correctIndex: 1,
+          explanationOk: 'Correct. Your sign-in security is only as strong as the weakest fallback left enabled under "Try another way." Enrolling in the Advanced Protection Program (using your physical keys) hard-blocks SMS and push downgrades.',
+          explanationBad: 'Simply adding a hardware key does not remove older phishable methods. Attackers deliberately click "Try another way" to downgrade victims back to SMS codes or push prompts.',
+          relatedStep: 3
+        },
+        {
+          id: 4,
+          title: 'Scenario 4: The OAuth consent screen hiding full inbox takeover',
+          badge: 'OAuth Scope Audit',
+          artifactType: 'oauth',
+          headerLeft: 'App requesting access: "Creator MediaKit Sync"',
+          headerRight: 'Unverified developer app',
+          body: [
+            'An app claims it only needs to read your public subscriber count for a media kit. On the consent screen, you expand the requested permissions:'
+          ],
+          scopes: [
+            { text: 'View your email address', risky: false },
+            { text: 'Read, compose, send, and permanently delete all your email from Gmail', risky: true },
+            { text: 'Manage your YouTube account and upload/delete videos', risky: true }
+          ],
+          choices: [
+            'Approve it—you can always remove it next month after the campaign finishes.',
+            'Cancel immediately. Never grant full Gmail or YouTube management scopes to an external tool just to share stats.',
+            'Approve it because OAuth apps cannot change anything once you close the browser tab.'
+          ],
+          correctIndex: 1,
+          explanationOk: 'Right call. OAuth refresh tokens keep working silently in the background long after you close the browser tab, and full Gmail access lets an attacker reset passwords on your other accounts and delete alert emails automatically.',
+          explanationBad: 'Once granted, an OAuth refresh token lets the app read/delete Gmail or manage YouTube continuously without needing your password again. Advanced Protection blocks unverified apps requesting Gmail/Drive scopes automatically.',
+          relatedStep: 12
+        },
+        {
+          id: 5,
+          title: 'Scenario 5: Breaking the Android remote-wipe lockout loop',
+          badge: 'Anti-Lockout Design',
+          artifactType: 'split',
+          leftTitle: 'Fragile setup (single failure locks you out)',
+          leftBody: 'Passkeys and TOTP authenticator live only on an Android phone signed into Google. Backup codes sit in Google Drive. Recovery email is another Gmail.',
+          rightTitle: 'Attack sequence',
+          rightBody: 'Attacker enters Google Account → opens <strong>Find Hub</strong> → triggers <strong>Remote Factory Reset</strong> on your phone → deletes backup codes in Drive → locks you out.',
+          choices: [
+            'Turn off your phone lock screen PIN so it is easier to get back in.',
+            'Store your backup codes as a screenshot in Google Photos so they sync automatically.',
+            'Keep primary 2FA on two physical FIDO2 keys, store passwords/TOTP in an independent vault, put recovery records on paper offline, and point recovery email to an isolated non-Google provider.'
+          ],
+          correctIndex: 2,
+          explanationOk: 'Nailed it. Even if an attacker or a hardware failure completely wipes your Android phone, your physical FIDO2 keys, isolated recovery email, independent password manager, and paper recovery sheet remain untouched.',
+          explanationBad: 'Anything stored inside Google Photos, Google Drive, or solely on an Android device controlled by that Google Account disappears the moment the account is hijacked and wiped.',
+          relatedStep: 7
         }
       ];
 
       function getPhases() {
         const carrierInfo = CARRIER_DATA[state.carrier] || CARRIER_DATA.att;
         const isAPP = state.mode === 'app';
+        const isWorkspace = state.accountType === 'workspace';
+
+        const phase4Steps = [
+          {
+            id: 12,
+            pillar: 4,
+            priority: 'Critical',
+            title: 'Revoke unnecessary OAuth apps and unlink "Sign in with Google"',
+            summary: 'Remove stale third-party permissions and move sensitive accounts onto standalone logins.',
+            menuPath: 'Google Account > Security > Your connections to third-party apps & services',
+            details: [
+              'Open your Google Third-Party Connections list below and revoke every old or unrecognized integration—especially anything requesting Gmail, Drive, Contacts, or YouTube scopes.',
+              'For high-value services (finance, domains, cloud hosting, work tools, social accounts, password managers), disconnect Google single sign-on and set a <strong>standalone email + unique generated password</strong> inside your independent password manager.'
+            ],
+            blocks: 'Domino takeovers where one compromised Google session immediately logs into dozens of other services.',
+            links: [
+              { label: 'Google Third-Party Connections', url: 'https://myaccount.google.com/connections', host: 'myaccount.google.com' }
+            ],
+            notePlaceholder: 'Example: Revoked unused apps; moved domains and hosting off Google SSO'
+          },
+          {
+            id: 13,
+            pillar: 4,
+            priority: 'High',
+            title: 'Separate public email addresses from your core login identity',
+            summary: 'Keep your primary Google Account address private and use masked aliases for public contact and sign-ups.',
+            menuPath: 'Alias provider: SimpleLogin, Fastmail Masked Email, Cloudflare Email Routing, addy.io, or iCloud Hide My Email',
+            details: [
+              'Never list your core personal login email on public bios, business inquiry pages, sponsorship contacts, forums, or newsletters.',
+              'Create a dedicated public contact mailbox (or per-service masked email aliases) so everyday web accounts never see your primary login address.',
+              'If an alias leaks or receives realistic spear-phishing, you can identify the source immediately and shut that alias off without touching your real account.'
+            ],
+            blocks: 'Targeted spear-phishing against your core login address, credential stuffing, and broker exposure.',
+            links: [],
+            notePlaceholder: 'Example: Public contact moved to alias; newsletters on masked addresses'
+          },
+          {
+            id: 14,
+            pillar: 4,
+            priority: 'High',
+            title: 'Verify your independent password manager has zero Google dependency',
+            summary: 'Ensure your vault uses its own master password, hardware key 2FA, and offline emergency recovery.',
+            menuPath: 'Password Manager (Bitwarden / 1Password / Proton Pass / KeePassXC) > Account & Emergency Kit',
+            details: [
+              'Check that your password manager login email, 2FA, and recovery path do <strong>not</strong> depend on accessing your Gmail inbox first.',
+              'Register both FIDO2 hardware security keys on your password manager as well.',
+              'Print your vault\'s Emergency Kit or recovery key (storing any master password hint separately) alongside your Offline Paper Recovery Sheet.'
+            ],
+            blocks: 'Circular lockouts where losing Google access also locks you out of your password vault.',
+            links: [],
+            notePlaceholder: 'Example: Vault secured with both keys; Emergency Kit printed offline'
+          },
+          {
+            id: 15,
+            pillar: 4,
+            priority: 'Recommended',
+            title: 'Use a strict bookmark-only and zero-OAuth-by-email rule',
+            summary: 'Never sign in or grant dashboard permissions by following a link inside an email or message.',
+            menuPath: 'Browser Bookmarks Bar > myaccount.google.com, studio.youtube.com, banks, registrars',
+            details: [
+              'Bookmark every critical portal (<code>myaccount.google.com</code>, <code>studio.youtube.com</code>, banks, registrars, hosting) directly in your browser.',
+              '<strong>The rule:</strong> Never enter credentials, touch a security key, or approve an OAuth analytics/permissions request after clicking an emailed link—no matter how realistic the sender, budget, or PDF looks.',
+              'When a partner legitimately needs channel stats or dashboard access, close the email, open your own bookmark, and export a PDF/screenshot or assign a scoped role directly from inside the official dashboard.'
+            ],
+            blocks: 'Social-engineered sponsor lures, fake analytics OAuth traps, and lookalike domain sign-ins.',
+            links: [],
+            notePlaceholder: 'Example: Bookmarked core portals in browser toolbar'
+          }
+        ];
+
+        if (isWorkspace) {
+          phase4Steps.push({
+            id: 16,
+            pillar: 4,
+            priority: 'Critical',
+            workspaceExtra: true,
+            title: 'Separate Super Admin / Brand Account Owner from your daily inbox',
+            summary: 'Never read sponsor emails or browse the web while signed into a Workspace Super Admin or YouTube Brand Account Owner.',
+            menuPath: 'Google Workspace Admin Console / YouTube Studio > Settings > Permissions (Brand Account roles)',
+            details: [
+              '<strong>For YouTube creators:</strong> Move your channel onto a <strong>Brand Account</strong>. Assign <em>Primary Owner</em> to a dedicated, hardened Google Account whose address is never published anywhere and never used for daily browsing. Grant <em>Manager</em> or <em>Editor</em> role to your day-to-day upload account—Managers cannot delete the channel or transfer ownership.',
+              '<strong>For Google Workspace:</strong> Keep a dedicated <em>Super Admin</em> account locked behind two FIDO2 hardware keys and only sign into it when performing admin tasks. Use a standard non-admin user account for daily email, calendar, and web browsing.',
+              '<strong>Workspace Advanced Protection note:</strong> For Workspace-managed accounts, account recovery runs through your Workspace admin rather than consumer multi-day recovery—ensure you maintain at least two Super Admin accounts or a verified offline admin key.'
+            ],
+            warning: 'Creator & Admin Focus: Separating Owner/Admin privileges from your daily inbox guarantees that even a worst-case daily browser compromise cannot transfer channel ownership or wipe your Workspace org.',
+            blocks: 'Instant YouTube channel ownership transfer and full Google Workspace domain takeover from a daily inbox phish.',
+            links: [],
+            notePlaceholder: 'Example: Channel owner moved to dedicated offline-key account; daily account set to Manager'
+          });
+        }
 
         return [
           {
@@ -1958,12 +2883,13 @@
                 id: 1,
                 pillar: 1,
                 priority: 'Critical',
+                hasKeyHelper: true,
                 title: 'Acquire at least two FIDO2 hardware security keys',
                 summary: 'Carry one key daily and lock a second key strictly offline as a physical backup.',
                 menuPath: 'Examples: Yubico Security Key NFC / YubiKey 5 Series, Google Titan Security Key, Token2, SoloKeys (USB-C + NFC)',
                 details: [
                   'Purchase <strong>at least two</strong> FIDO2-compatible physical keys directly from the manufacturer or an authorized reseller (avoid used marketplace listings).',
-                  'Match your connectors: a USB-C + NFC key works on modern laptops and phones without adapters; add USB-A if your desktop requires it.',
+                  'Use the <strong>Connector Matcher</strong> below to confirm the right plug style—most people only need the ~$25–$30 FIDO2-only model, not the ~$55+ multi-protocol model.',
                   'Designate <strong>Key 1</strong> for daily carry and <strong>Key 2</strong> for offline storage in a fireproof safe, lockbox, or trusted off-site location.',
                   '<strong>Why number-matching prompts still fail:</strong> Tapping a matching number on your phone is push 2FA, not a passkey. Real-time Adversary-in-the-Middle (AiTM) phishing proxies relay that prompt while you sit on a fake URL. A FIDO2 hardware key checks the real cryptographic domain and refuses to sign on a spoofed host—and an attacker cannot remotely factory-reset a physical key.'
                 ],
@@ -2008,7 +2934,9 @@
                       'Verify you have completed Step 2 (both physical keys registered) and plan your isolated recovery email (Step 6) before enrolling.',
                       'Visit the Advanced Protection enrollment page and enroll <strong>using your physical FIDO2 security keys</strong> rather than relying solely on a phone passkey.',
                       '<strong>What Advanced Protection enforces:</strong> Blocks phishable 2FA fallbacks (SMS, voice, and standard push prompts), blocks unverified third-party OAuth apps from reading Gmail or Drive, turns on deep Gmail phishing scans, and enforces stricter Chrome download warnings.',
-                      '<strong>Trade-offs to expect:</strong> Unverified email clients or niche apps requesting broad Gmail/Drive permissions will be blocked, and losing all keys requires a multi-day identity verification recovery flow.'
+                      isWorkspace
+                        ? '<strong>Workspace note:</strong> Your Workspace admin must allow Advanced Protection enrollment in Admin Console; admin-assisted recovery replaces consumer multi-day recovery.'
+                        : '<strong>Trade-offs to expect:</strong> Unverified email clients or niche apps requesting broad Gmail/Drive permissions will be blocked, and losing all keys requires a multi-day identity verification recovery flow.'
                     ]
                   : [
                       'Open <strong>2-Step Verification</strong> in Google Account Security and remove SMS and voice phone numbers as second-step methods.',
@@ -2060,13 +2988,13 @@
                   ? 'Advanced Protection disables downloadable 8-digit backup codes by design—your offline backup key and paper sheet are your recovery anchor.'
                   : 'Print your one-time 8-digit recovery codes on paper and store them completely outside Google services.',
                 menuPath: isAPP
-                  ? 'Print Recovery Sheet (top bar) > Record offline Key 2 location + optional 3rd key or independent passkey'
+                  ? 'Print Sheets (top bar) > Offline Recovery Sheet > Record Key 2 + optional 3rd key location'
                   : 'Google Account > Security > 2-Step Verification > Backup codes > Get backup codes',
                 details: isAPP
                   ? [
                       '<strong>Why there are no backup codes here:</strong> Google disables downloadable 8-digit backup codes for accounts in the Advanced Protection Program so attackers cannot phish static codes.',
                       'Confirm your offline <strong>Key 2</strong> is stored in a physically separate, safe place from your daily carry key (and consider adding a third hardware key kept off-site, such as with a trusted family member or safety deposit box).',
-                      'Use the <strong>Print Recovery Sheet</strong> button above to write down where each key lives and which isolated email provider handles recovery—never store this sheet in Google Drive, Gmail, or Photos.'
+                      'Use the <strong>Print Sheets</strong> button above to write down where each key lives and which isolated email provider handles recovery—never store this sheet in Google Drive, Gmail, or Photos.'
                     ]
                   : [
                       'Open <strong>2-Step Verification > Backup codes</strong> and generate a fresh set of <strong>10 single-use 8-digit codes</strong>.',
@@ -2091,7 +3019,7 @@
                   'Use an email account hosted completely outside Google—for example, <strong>Proton Mail</strong>, <strong>Fastmail</strong>, <strong>Tuta</strong>, or a dedicated domain you control.',
                   'Secure that separate email account with its own unique password and register your <strong>same two FIDO2 hardware keys</strong> on it.',
                   'Do <em>not</em> point the isolated mailbox\'s recovery back to your Gmail address (avoid circular recovery loops).',
-                  'Set that isolated address as your Google recovery email using the link below, and also review your recovery phone number (if you keep one, complete Phase 3 carrier locks).'
+                  'Set that isolated address as your Google recovery email using the link below, and review your recovery phone number (if kept, complete Phase 3 carrier locks).'
                 ],
                 blocks: 'Circular recovery loops where taking over one inbox lets an attacker intercept recovery notices for the other.',
                 links: [
@@ -2141,7 +3069,7 @@
                 details: [
                   'Open your Google Device Activity list below and inspect every active session.',
                   'Click <strong>Sign out</strong> on any device you no longer own, rarely use, or do not immediately recognize.',
-                  'Plan to repeat this quick audit every six months.'
+                  'Use the <strong>Add 6-Month Audit Reminder (.ics)</strong> button in the sidebar to repeat this audit twice a year.'
                 ],
                 blocks: 'Dormant session cookies on forgotten devices bypassing sign-in protections.',
                 links: [
@@ -2160,6 +3088,7 @@
                 id: 9,
                 pillar: 3,
                 priority: 'Critical',
+                hasCarrierScript: true,
                 title: carrierInfo.step9Title,
                 summary: `Turn on both SIM-change protection and unauthorized port-out blocking for ${carrierInfo.name}.`,
                 menuPath: carrierInfo.step9Path,
@@ -2209,77 +3138,207 @@
             id: 4,
             title: 'Phase 4: Blast-radius control & sign-in hygiene',
             subtitle: 'Keep a single account issue from cascading across your finances, work, and public presence.',
-            steps: [
-              {
-                id: 12,
-                pillar: 4,
-                priority: 'Critical',
-                title: 'Revoke unnecessary OAuth apps and unlink "Sign in with Google"',
-                summary: 'Remove stale third-party permissions and move sensitive accounts onto standalone logins.',
-                menuPath: 'Google Account > Security > Your connections to third-party apps & services',
-                details: [
-                  'Open your Google Third-Party Connections list below and revoke every old or unrecognized integration—especially anything requesting Gmail, Drive, Contacts, or YouTube scopes.',
-                  'For high-value services (finance, domains, cloud hosting, work tools, social accounts, password managers), disconnect Google single sign-on and set a <strong>standalone email + unique generated password</strong> inside your independent password manager.'
-                ],
-                blocks: 'Domino takeovers where one compromised Google session immediately logs into dozens of other services.',
-                links: [
-                  { label: 'Google Third-Party Connections', url: 'https://myaccount.google.com/connections', host: 'myaccount.google.com' }
-                ],
-                notePlaceholder: 'Example: Revoked unused apps; moved domains and hosting off Google SSO'
-              },
-              {
-                id: 13,
-                pillar: 4,
-                priority: 'High',
-                title: 'Separate public email addresses from your core login identity',
-                summary: 'Keep your primary Google Account address private and use masked aliases for public contact and sign-ups.',
-                menuPath: 'Alias provider: SimpleLogin, Fastmail Masked Email, Cloudflare Email Routing, addy.io, or iCloud Hide My Email',
-                details: [
-                  'Never list your core personal login email on public bios, business inquiry pages, sponsorship contacts, forums, or newsletters.',
-                  'Create a dedicated public contact mailbox (or per-service masked email aliases) so everyday web accounts never see your primary login address.',
-                  'If an alias leaks or receives realistic spear-phishing, you can identify the source immediately and shut that alias off without touching your real account.'
-                ],
-                blocks: 'Targeted spear-phishing against your core login address, credential stuffing, and broker exposure.',
-                links: [],
-                notePlaceholder: 'Example: Public contact moved to alias; newsletters on masked addresses'
-              },
-              {
-                id: 14,
-                pillar: 4,
-                priority: 'High',
-                title: 'Verify your independent password manager has zero Google dependency',
-                summary: 'Ensure your vault uses its own master password, hardware key 2FA, and offline emergency recovery.',
-                menuPath: 'Password Manager (Bitwarden / 1Password / Proton Pass / KeePassXC) > Account & Emergency Kit',
-                details: [
-                  'Check that your password manager login email, 2FA, and recovery path do <strong>not</strong> depend on accessing your Gmail inbox first.',
-                  'Register both FIDO2 hardware security keys on your password manager as well.',
-                  'Print your vault\'s Emergency Kit or recovery key (without writing the raw master password directly on it, or store a safe hint separately) alongside your Offline Paper Recovery Sheet.'
-                ],
-                blocks: 'Circular lockouts where losing Google access also locks you out of your password vault.',
-                links: [],
-                notePlaceholder: 'Example: Vault secured with both keys; Emergency Kit printed offline'
-              },
-              {
-                id: 15,
-                pillar: 4,
-                priority: 'Recommended',
-                title: 'Use a strict bookmark-only and zero-OAuth-by-email rule',
-                summary: 'Never sign in or grant dashboard permissions by following a link inside an email or message.',
-                menuPath: 'Browser Bookmarks Bar > myaccount.google.com, studio.youtube.com, banks, registrars',
-                details: [
-                  'Bookmark every critical portal (<code>myaccount.google.com</code>, <code>studio.youtube.com</code>, banks, registrars, hosting) directly in your browser.',
-                  '<strong>The rule:</strong> Never enter credentials, touch a security key, or approve an OAuth analytics/permissions request after clicking an emailed link—no matter how realistic the sender, budget, or PDF looks.',
-                  'When a partner legitimately needs channel stats or dashboard access, close the email, open your own bookmark, and export a PDF/screenshot or assign a scoped role directly from inside the official dashboard.'
-                ],
-                blocks: 'Social-engineered sponsor lures, fake analytics OAuth traps, and lookalike domain sign-ins.',
-                links: [],
-                notePlaceholder: 'Example: Bookmarked core portals in browser toolbar'
-              }
-            ]
+            steps: phase4Steps
           }
         ];
       }
 
+      // =====================================================================
+      // HARDWARE KEY CONNECTOR RECOMMENDATION ENGINE (STEP 1)
+      // =====================================================================
+      function buildKeyHelperHtml() {
+        const d = state.keyDevices;
+        const recs = [];
+        if (d.usbc && d.usba) {
+          recs.push('Buy <strong>one USB-C + NFC key</strong> (daily phone &amp; laptop) plus <strong>one USB-A + NFC key</strong> (desktop &amp; backup)—or two USB-C + NFC keys plus a passive USB-A adapter.');
+        } else if (d.usba && !d.usbc) {
+          recs.push('Buy <strong>two USB-A + NFC FIDO2 keys</strong> (e.g., Security Key NFC USB-A or Titan USB-A). NFC covers your phone; USB-A plugs straight into your desktop.');
+        } else {
+          recs.push('Buy <strong>two USB-C + NFC FIDO2 keys</strong> (e.g., Yubico Security Key C NFC or Google Titan USB-C/NFC). They plug into modern laptops/phones and tap over NFC.');
+        }
+        if (d.lightning) {
+          recs.push('For an older Lightning iPhone, <strong>NFC tap works directly</strong> on iPhone 7 and newer—you do not need a specialty Lightning key unless your phone\'s NFC reader is damaged.');
+        }
+        recs.push('<strong>Budget tip:</strong> FIDO2-only keys (~$25–$30 each) give the exact same anti-phishing protection for Google Accounts as ~$55+ multi-protocol keys (which mainly add GPG/smart-card/OATH features).');
+
+        const webauthnSupported = typeof window.PublicKeyCredential !== 'undefined';
+        const capHtml = webauthnSupported
+          ? '<span class="webauthn-pill supported">Browser check: WebAuthn / FIDO2 hardware keys supported here</span>'
+          : '<span class="webauthn-pill unsupported">Browser check: WebAuthn not detected (use Chrome, Firefox, Edge, or Safari to register keys)</span>';
+
+        return `
+          <div class="helper-box">
+            <h4 class="helper-title">Hardware key connector matcher (select your devices)</h4>
+            <div class="chip-row">
+              <button type="button" class="chip-toggle" data-key-dev="usbc" aria-pressed="${d.usbc}">USB-C laptop / phone</button>
+              <button type="button" class="chip-toggle" data-key-dev="usba" aria-pressed="${d.usba}">USB-A desktop</button>
+              <button type="button" class="chip-toggle" data-key-dev="nfc" aria-pressed="${d.nfc}">NFC smartphone</button>
+              <button type="button" class="chip-toggle" data-key-dev="lightning" aria-pressed="${d.lightning}">Older Lightning iPhone</button>
+            </div>
+            <p class="helper-result">${recs.join(' ')}</p>
+            ${capHtml}
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // LOCKOUT & CIRCULAR DEPENDENCY AUDITOR ENGINE
+      // =====================================================================
+      function evaluateAuditor() {
+        const a = state.auditor;
+        const loops = [];
+        const fixes = [];
+
+        // Detect circular dependencies explicitly
+        if (a.recoveryEmail === 'circular') {
+          loops.push({
+            text: 'Circular recovery loop: your isolated recovery email points back to Gmail. If Gmail is compromised, an attacker can reset the recovery mailbox too.',
+            stepId: 6
+          });
+        }
+        if (a.vault === 'independent_loop') {
+          loops.push({
+            text: 'Circular password-manager dependency: your vault relies on Gmail for login or recovery. Losing Google access locks you out of your own passwords.',
+            stepId: 14
+          });
+        }
+        if (a.carrier === 'fi_early') {
+          loops.push({
+            text: 'Google Fi lockout loop: Fi Number Lock is active before offline Google recovery is ready. Losing Google access can trap your phone number from porting out.',
+            stepId: 9
+          });
+        }
+        if (a.keys === 'one') {
+          loops.push({
+            text: 'Single-key lockout risk: registering only one hardware key leaves zero physical redundancy if that key is lost or broken.',
+            stepId: 1
+          });
+        }
+
+        // Disaster 1: AiTM Phishing Link + Push Prompt
+        let d1;
+        if (a.keys === 'two_split' || a.keys === 'two_same' || a.keys === 'one') {
+          d1 = {
+            name: 'Disaster 1: Real-time AiTM phishing link',
+            status: 'pass',
+            verdict: 'Resisted',
+            detail: 'Physical FIDO2 keys refuse to sign on spoofed domains. Make sure weak SMS/push fallbacks are removed in Step 3.'
+          };
+        } else {
+          d1 = {
+            name: 'Disaster 1: Real-time AiTM phishing link',
+            status: 'fail',
+            verdict: 'Compromised',
+            detail: 'Without FIDO2 hardware keys, a live phishing proxy can capture your password and phone number-matching prompt in real time.'
+          };
+          fixes.push({ text: 'Acquire & register 2 FIDO2 hardware keys', stepId: 1 });
+        }
+
+        // Disaster 2: Lost or Remotely Wiped Android Phone
+        let d2;
+        if (a.vault === 'independent_clean' && a.backupCodes === 'offline_paper' && (a.keys === 'two_split' || a.keys === 'two_same')) {
+          d2 = {
+            name: 'Disaster 2: Phone lost or remotely wiped',
+            status: 'pass',
+            verdict: 'Recoverable',
+            detail: 'Your hardware keys, independent vault, and offline paper sheet let you sign in on a fresh device even if your phone is erased.'
+          };
+        } else if (a.vault === 'phone_or_chrome' || a.backupCodes === 'cloud_or_none') {
+          d2 = {
+            name: 'Disaster 2: Phone lost or remotely wiped',
+            status: 'fail',
+            verdict: 'Lockout risk',
+            detail: 'Device-bound authenticators or cloud-stored backup codes vanish if a phone is wiped or stolen. Move recovery records offline and decouple 2FA.'
+          };
+          if (a.backupCodes === 'cloud_or_none') fixes.push({ text: 'Create offline paper recovery records', stepId: 5 });
+          if (a.vault === 'phone_or_chrome') fixes.push({ text: 'Decouple 2FA from your phone & Google', stepId: 7 });
+        } else {
+          d2 = {
+            name: 'Disaster 2: Phone lost or remotely wiped',
+            status: 'warn',
+            verdict: 'Partial gap',
+            detail: 'Your recovery is mostly decoupled, but fixing remaining circular loops or single-key limits will make it resilient.'
+          };
+          fixes.push({ text: 'Remove circular recovery dependencies', stepId: 14 });
+        }
+
+        // Disaster 3: Carrier SIM Swap / Port-Out
+        let d3;
+        if (a.carrier === 'locked' && a.sso === 'separated') {
+          d3 = {
+            name: 'Disaster 3: Carrier SIM swap or port-out',
+            status: 'pass',
+            verdict: 'Contained',
+            detail: 'SIM/port locks block unauthorized transfers, and moving critical accounts off SMS prevents secondary financial damage.'
+          };
+        } else if (a.carrier === 'locked' || a.sso === 'mixed') {
+          d3 = {
+            name: 'Disaster 3: Carrier SIM swap or port-out',
+            status: 'warn',
+            verdict: 'Partial gap',
+            detail: a.carrier === 'locked'
+              ? 'Carrier locks are on, but remaining SMS-based or SSO-linked accounts still carry blast-radius exposure.'
+              : 'Enable carrier SIM/port-out locks and finish migrating sensitive services off SMS and Google SSO.'
+          };
+          if (a.carrier !== 'locked') fixes.push({ text: 'Enable carrier SIM & port-out locks', stepId: 9 });
+          if (a.sso !== 'separated') fixes.push({ text: 'Move sensitive accounts off SSO & SMS', stepId: 12 });
+        } else {
+          d3 = {
+            name: 'Disaster 3: Carrier SIM swap or port-out',
+            status: 'fail',
+            verdict: 'Exposed',
+            detail: 'An unlocked carrier line plus SMS/SSO-linked banking or domain accounts lets a SIM swapper reset critical services quickly.'
+          };
+          fixes.push({ text: 'Enable carrier SIM & port-out locks', stepId: 9 });
+          fixes.push({ text: 'Move banks & domains off SMS 2FA', stepId: 11 });
+        }
+
+        // Disaster 4: Primary Key Lost / House Fire / Travel Theft
+        let d4;
+        if (a.keys === 'two_split' && a.recoveryEmail === 'isolated' && a.backupCodes === 'offline_paper') {
+          d4 = {
+            name: 'Disaster 4: Primary key lost or travel theft',
+            status: 'pass',
+            verdict: 'Recoverable',
+            detail: 'A physically separated backup key plus an isolated non-Google recovery inbox keeps you in control.'
+          };
+        } else if (a.keys === 'two_same') {
+          d4 = {
+            name: 'Disaster 4: Primary key lost or travel theft',
+            status: 'warn',
+            verdict: 'Single location',
+            detail: 'Both hardware keys live in the same spot—a single lost bag or house fire takes out both. Move Key 2 to a separate safe location.'
+          };
+          fixes.push({ text: 'Separate Key 2 into offline storage', stepId: 1 });
+        } else {
+          d4 = {
+            name: 'Disaster 4: Primary key lost or travel theft',
+            status: 'fail',
+            verdict: 'Lockout risk',
+            detail: 'Without a physically separate backup hardware key and an isolated non-Google recovery email, losing your daily device or key risks permanent lockout.'
+          };
+          if (a.recoveryEmail !== 'isolated') fixes.push({ text: 'Set isolated non-Google recovery email', stepId: 6 });
+        }
+
+        // Deduplicate fixes & keep top 3
+        const seen = new Set();
+        const topFixes = [];
+        for (const f of [...loops.map(l => ({ text: l.text.split(':')[0], stepId: l.stepId })), ...fixes]) {
+          if (!seen.has(f.stepId)) {
+            seen.add(f.stepId);
+            topFixes.push(f);
+          }
+          if (topFixes.length >= 3) break;
+        }
+
+        const disasters = [d1, d2, d3, d4];
+        const riskCount = disasters.filter(d => d.status !== 'pass').length + loops.length;
+        return { disasters, loops, topFixes, riskCount };
+      }
+
+      // =====================================================================
+      // RENDERING
+      // =====================================================================
       function applyTheme() {
         const isDark = state.theme === 'dark';
         document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
@@ -2336,8 +3395,39 @@
           `;
         }).join('');
 
-        document.getElementById('chain-summary').textContent =
-          `${blockedLinks} of 4 attack links blocked`;
+        document.getElementById('chain-summary').textContent = `${blockedLinks} of 4 attack links blocked`;
+        return blockedLinks;
+      }
+
+      function updateNavAndViews(allSteps) {
+        const done = allSteps.filter(s => !!state.completed[s.id]).length;
+        const total = allSteps.length;
+        const checklistBadge = document.getElementById('nav-checklist-count');
+        checklistBadge.textContent = `${done}/${total}`;
+        checklistBadge.className = 'view-tab-count' + (done === total ? ' count-ok' : '');
+
+        const audit = evaluateAuditor();
+        const auditBadge = document.getElementById('nav-auditor-count');
+        auditBadge.textContent = audit.riskCount === 0 ? 'All clear' : `${audit.riskCount} ${audit.riskCount === 1 ? 'risk' : 'risks'}`;
+        auditBadge.className = 'view-tab-count ' + (audit.riskCount === 0 ? 'count-ok' : 'count-danger');
+
+        const simPassed = SIM_SCENARIOS.filter(s => state.simAnswers[s.id] === s.correctIndex).length;
+        const simBadge = document.getElementById('nav-sim-count');
+        simBadge.textContent = `${simPassed}/${SIM_SCENARIOS.length}`;
+        simBadge.className = 'view-tab-count' + (simPassed === SIM_SCENARIOS.length ? ' count-ok' : '');
+
+        const triageDoneCount = TRIAGE_STEPS.filter(t => !!state.triageDone[t.id]).length;
+        const triageBadge = document.getElementById('nav-triage-count');
+        triageBadge.textContent = triageDoneCount > 0 ? `${triageDoneCount}/6 done` : '6 actions';
+        triageBadge.className = 'view-tab-count' + (triageDoneCount === 6 ? ' count-ok' : '');
+
+        document.querySelectorAll('.view-tab').forEach(btn => {
+          const active = btn.dataset.view === state.view;
+          btn.setAttribute('aria-selected', String(active));
+        });
+        ['checklist', 'auditor', 'simulator', 'triage'].forEach(v => {
+          document.getElementById(`view-${v}`).hidden = state.view !== v;
+        });
       }
 
       function updateDashboard(allSteps) {
@@ -2352,11 +3442,11 @@
         if (pct === 100) {
           label = 'Hardened (Complete)';
           barColor = 'var(--ok)';
-          hint = 'All 15 steps verified across sign-in, recovery, carrier locks, and blast-radius controls. Print your offline sheet and review every 6 months.';
+          hint = `All ${total} steps verified. Print your offline sheet and add a 6-month audit reminder to your calendar.`;
         } else if (pct >= 75) {
           label = 'Phishing-Resistant';
           barColor = 'var(--ok)';
-          hint = 'Core defenses are active. Finish the remaining items to close leftover carrier or SSO gaps.';
+          hint = 'Core defenses are active. Finish remaining items to close leftover carrier or SSO gaps.';
         } else if (pct >= 45) {
           label = 'In Progress';
           barColor = 'var(--accent)';
@@ -2377,6 +3467,9 @@
       }
 
       function updateControlsUI() {
+        document.querySelectorAll('#account-type-selector .seg-btn').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.account === state.accountType));
+        });
         document.querySelectorAll('.mode-option').forEach(btn => {
           btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.mode));
         });
@@ -2398,6 +3491,7 @@
       function renderChecklist(phases) {
         const container = document.getElementById('checklist-container');
         const emptyState = document.getElementById('empty-state');
+        const totalSteps = phases.reduce((sum, p) => sum + p.steps.length, 0);
         let visibleCount = 0;
 
         container.innerHTML = phases.map(phase => {
@@ -2430,14 +3524,28 @@
               ? `<div class="callout callout-warn"><strong>Watch out:</strong> ${escapeHtml(step.warning)}</div>`
               : '';
 
+            const keyHelperHtml = step.hasKeyHelper ? buildKeyHelperHtml() : '';
+
+            const carrierScriptHtml = step.hasCarrierScript ? `
+              <div class="helper-box">
+                <h4 class="helper-title">Calling or chatting with carrier support? Copy this exact request</h4>
+                <p class="script-box">${escapeHtml(CARRIER_SUPPORT_SCRIPT)}</p>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-sm" data-copy-carrier-script="true">Copy support script</button>
+                  <span id="carrier-copy-status" style="font-size: 0.79rem; font-weight: 600; color: var(--ok);"></span>
+                </div>
+              </div>
+            ` : '';
+
             const classes = [
               'step-card',
               isDone ? 'is-done' : '',
-              step.highlightAndroid ? 'is-android-focus' : ''
+              step.highlightAndroid ? 'is-android-focus' : '',
+              step.workspaceExtra ? 'is-workspace-extra' : ''
             ].filter(Boolean).join(' ');
 
             return `
-              <article class="${classes}" data-step-card="${step.id}">
+              <article class="${classes}" id="step-card-${step.id}" data-step-card="${step.id}">
                 <div class="step-row">
                   <button type="button"
                     class="step-check"
@@ -2455,6 +3563,7 @@
                       <span class="step-num">Step ${step.id}</span>
                       <span class="badge ${badgeClass(step.priority)}">${escapeHtml(step.priority)}</span>
                       ${step.highlightAndroid ? '<span class="badge badge-high">Android focus</span>' : ''}
+                      ${step.workspaceExtra ? '<span class="badge badge-recommended">Creator / Workspace</span>' : ''}
                       ${noteVal ? '<span class="badge badge-note">Note saved</span>' : ''}
                     </div>
                     <h3 class="step-title">${escapeHtml(step.title)}</h3>
@@ -2485,6 +3594,9 @@
                   <ul class="step-bullets">
                     ${step.details.map(d => `<li>${d}</li>`).join('')}
                   </ul>
+
+                  ${keyHelperHtml}
+                  ${carrierScriptHtml}
 
                   ${linksHtml ? `<div class="link-row">${linksHtml}</div>` : ''}
 
@@ -2521,20 +3633,226 @@
           emptyState.hidden = false;
           document.getElementById('empty-state-title').textContent =
             state.filter === 'remaining'
-              ? 'All 15 hardening steps are complete'
+              ? `All ${totalSteps} hardening steps are complete`
               : 'No steps marked complete yet';
           document.getElementById('empty-state-desc').textContent =
             state.filter === 'remaining'
-              ? 'Print your Offline Paper Recovery Sheet and schedule a 6-month reminder to audit devices and backup keys.'
+              ? 'Print your Offline Paper Recovery Sheet and download a 6-month calendar audit reminder.'
               : 'Start with Step 1 in Phase 1 to begin tracking your hardening progress.';
         } else {
           emptyState.hidden = true;
         }
       }
 
+      function renderAuditor() {
+        const qContainer = document.getElementById('auditor-questions');
+        qContainer.innerHTML = AUDITOR_QUESTIONS.map(q => `
+          <section class="q-card">
+            <h3 class="q-title">${escapeHtml(q.title)}</h3>
+            <div class="q-options">
+              ${q.options.map(opt => `
+                <button type="button" class="q-opt" data-audit-key="${q.key}" data-audit-val="${opt.value}" aria-pressed="${state.auditor[q.key] === opt.value}">
+                  ${escapeHtml(opt.label)}
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        `).join('');
+
+        const { disasters, loops, topFixes } = evaluateAuditor();
+        const resEl = document.getElementById('auditor-results');
+
+        const loopsHtml = loops.length > 0
+          ? `
+            <section class="card">
+              <h3 class="card-title" style="color: var(--danger);">Circular &amp; lockout loops detected (${loops.length})</h3>
+              <div class="loop-list">
+                ${loops.map(l => `
+                  <div class="callout callout-danger">
+                    <strong>Loop warning:</strong> ${escapeHtml(l.text)}
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `
+          : `
+            <section class="card">
+              <h3 class="card-title" style="color: var(--ok);">No circular lockout loops detected</h3>
+              <p class="local-note">Your recovery email, password vault, and carrier choices do not create a self-locking loop.</p>
+            </section>
+          `;
+
+        const fixesHtml = topFixes.length > 0
+          ? `
+            <section class="card">
+              <h3 class="card-title">Your next priority actions</h3>
+              <div class="fix-list">
+                ${topFixes.map(f => `
+                  <div class="fix-item">
+                    <span>${escapeHtml(f.text)}</span>
+                    <button type="button" class="btn btn-sm btn-primary" data-jump-step="${f.stepId}">Step ${f.stepId}</button>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `
+          : '';
+
+        resEl.innerHTML = `
+          <section class="card">
+            <h3 class="card-title">4-disaster survival matrix</h3>
+            <div class="disaster-list">
+              ${disasters.map(d => `
+                <div class="disaster-row ${d.status}">
+                  <div class="disaster-top">
+                    <span class="disaster-name">${escapeHtml(d.name)}</span>
+                    <span class="disaster-verdict">${escapeHtml(d.verdict)}</span>
+                  </div>
+                  <p class="disaster-detail">${escapeHtml(d.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+          ${loopsHtml}
+          ${fixesHtml}
+        `;
+      }
+
+      function renderSimulator() {
+        const passed = SIM_SCENARIOS.filter(s => state.simAnswers[s.id] === s.correctIndex).length;
+        document.getElementById('sim-score-pill').textContent = `${passed} of ${SIM_SCENARIOS.length} passed`;
+
+        document.getElementById('sim-list').innerHTML = SIM_SCENARIOS.map(sc => {
+          const picked = state.simAnswers[sc.id];
+          const answered = typeof picked === 'number';
+          const isCorrect = answered && picked === sc.correctIndex;
+
+          let artifactHtml = '';
+          if (sc.artifactType === 'email') {
+            artifactHtml = `
+              <div class="artifact">
+                <div class="artifact-bar">
+                  <span>${escapeHtml(sc.headerLeft)}</span>
+                  <span class="artifact-tag">Simulated example</span>
+                </div>
+                <div class="artifact-body">
+                  <p><strong>${escapeHtml(sc.headerRight)}</strong></p>
+                  ${sc.body.map(p => `<p>${p}</p>`).join('')}
+                  <div class="artifact-url">${escapeHtml(sc.urlPreview)}</div>
+                </div>
+              </div>
+            `;
+          } else if (sc.artifactType === 'split') {
+            artifactHtml = `
+              <div class="artifact">
+                <div class="artifact-split">
+                  <div class="artifact-pane">
+                    <h4>${escapeHtml(sc.leftTitle)}</h4>
+                    <p style="margin: 0;">${sc.leftBody}</p>
+                  </div>
+                  <div class="artifact-pane">
+                    <h4>${escapeHtml(sc.rightTitle)}</h4>
+                    <p style="margin: 0;">${sc.rightBody}</p>
+                  </div>
+                </div>
+              </div>
+            `;
+          } else if (sc.artifactType === 'oauth') {
+            artifactHtml = `
+              <div class="artifact">
+                <div class="artifact-bar">
+                  <span>${escapeHtml(sc.headerLeft)}</span>
+                  <span class="artifact-tag">${escapeHtml(sc.headerRight)}</span>
+                </div>
+                <div class="artifact-body">
+                  ${sc.body.map(p => `<p>${p}</p>`).join('')}
+                  <ul class="scope-list">
+                    ${sc.scopes.map(s => `<li class="${s.risky ? 'scope-danger' : ''}">${escapeHtml(s.text)}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+            `;
+          }
+
+          const choicesHtml = sc.choices.map((c, idx) => {
+            let cls = 'sim-choice';
+            if (answered && idx === picked) {
+              cls += idx === sc.correctIndex ? ' picked-ok' : ' picked-bad';
+            } else if (answered && idx === sc.correctIndex) {
+              cls += ' picked-ok';
+            }
+            return `
+              <button type="button" class="${cls}" data-sim-id="${sc.id}" data-sim-choice="${idx}">
+                ${escapeHtml(c)}
+              </button>
+            `;
+          }).join('');
+
+          const feedbackHtml = answered ? `
+            <div class="sim-feedback ${isCorrect ? 'ok' : 'bad'}">
+              <div class="sim-feedback-head">${isCorrect ? 'Blocked the attack' : 'This leaves the account exposed'}</div>
+              <div>${escapeHtml(isCorrect ? sc.explanationOk : sc.explanationBad)}</div>
+              <div class="sim-feedback-foot">
+                <button type="button" class="btn btn-sm" data-jump-step="${sc.relatedStep}">Review Step ${sc.relatedStep} in checklist</button>
+              </div>
+            </div>
+          ` : '';
+
+          return `
+            <article class="sim-card">
+              <div class="sim-card-head">
+                <h3>${escapeHtml(sc.title)}</h3>
+                <span class="badge ${answered ? (isCorrect ? 'badge-note' : 'badge-critical') : 'badge-recommended'}">
+                  ${answered ? (isCorrect ? 'Passed' : 'Try again') : escapeHtml(sc.badge)}
+                </span>
+              </div>
+              ${artifactHtml}
+              <div class="sim-choices">${choicesHtml}</div>
+              ${feedbackHtml}
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderTriage() {
+        const doneCount = TRIAGE_STEPS.filter(t => !!state.triageDone[t.id]).length;
+        document.getElementById('triage-progress').textContent = `${doneCount} of ${TRIAGE_STEPS.length} completed`;
+
+        document.getElementById('triage-list').innerHTML = TRIAGE_STEPS.map(item => {
+          const isDone = !!state.triageDone[item.id];
+          const linkHtml = item.link
+            ? `<div style="margin-top: 8px;"><a href="${escapeHtml(item.link.url)}" target="_blank" rel="noopener noreferrer" class="ext-link"><span>${escapeHtml(item.link.label)}</span><span class="ext-link-host">(${escapeHtml(item.link.host)})</span></a></div>`
+            : '';
+
+          return `
+            <li class="triage-card ${isDone ? 'is-done' : ''}">
+              <button type="button"
+                class="step-check"
+                role="checkbox"
+                aria-checked="${isDone ? 'true' : 'false'}"
+                aria-label="Mark emergency step ${item.id} ${isDone ? 'incomplete' : 'complete'}"
+                data-toggle-triage="${item.id}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </button>
+              <div class="triage-body">
+                <h3>${item.id}. ${escapeHtml(item.title)}</h3>
+                <p>${item.body}</p>
+                ${linkHtml}
+              </div>
+            </li>
+          `;
+        }).join('');
+      }
+
+      // =====================================================================
+      // PRINTABLE SHEETS (RECOVERY SHEET + 1-PAGE FIRST-AID CARD)
+      // =====================================================================
       function buildRecoverySheetHtml() {
         const carrierName = escapeHtml((CARRIER_DATA[state.carrier] || CARRIER_DATA.att).name);
         const isAPP = state.mode === 'app';
+        const isWorkspace = state.accountType === 'workspace';
         const modeName = isAPP ? 'Advanced Protection Program' : 'Manual Hardware Keys';
 
         const section3 = isAPP
@@ -2542,9 +3860,9 @@
             <div class="paper-sec">
               <h2>3. Advanced Protection Recovery Path (No 8-Digit Backup Codes)</h2>
               <div class="paper-box">
-                <div class="paper-checkline">Google disables static 8-digit backup codes in Advanced Protection. Your offline keys and isolated recovery address are your recovery lifeline:</div>
+                <div class="paper-checkline">Google disables static 8-digit backup codes in Advanced Protection. Your offline keys and isolated recovery address are your lifeline:</div>
                 <div class="paper-line"><span>Optional 3rd Key / Off-Site Location:</span><span class="paper-blank"></span></div>
-                <div class="paper-line"><span>Trusted Contact / Custodian (if any):</span><span class="paper-blank"></span></div>
+                <div class="paper-line"><span>${isWorkspace ? 'Secondary Workspace Super Admin Contact:' : 'Trusted Contact / Custodian (if any):'}</span><span class="paper-blank"></span></div>
                 <div class="paper-line"><span>Last Incognito Backup-Key Test Date:</span><span class="paper-blank"></span></div>
               </div>
             </div>
@@ -2577,6 +3895,7 @@
               <div class="paper-meta">
                 <div>Mode: ${modeName}</div>
                 <div>Carrier: ${carrierName}</div>
+                <div>Type: ${isWorkspace ? 'Creator / Workspace' : 'Personal'}</div>
               </div>
             </div>
 
@@ -2617,6 +3936,7 @@
                 <div class="paper-checkline">[ ] Unique carrier Account PIN set (stored in independent password manager)</div>
                 <div class="paper-checkline">[ ] ${state.androidUser ? 'Android Find Hub audited—no critical 2FA lives exclusively on the phone' : 'Confirmed login & recovery work even without your phone present'}</div>
                 <div class="paper-checkline">[ ] Banking, domain registrars, and critical services removed from SMS 2FA and Google SSO</div>
+                ${isWorkspace ? '<div class="paper-checkline">[ ] Brand Account Owner / Workspace Super Admin separated from daily inbox</div>' : ''}
                 <div class="paper-line"><span>Next 6-Month Audit Date:</span><span class="paper-blank"></span></div>
               </div>
             </div>
@@ -2628,14 +3948,115 @@
         `;
       }
 
-      function renderAll() {
-        applyTheme();
-        const phases = getPhases();
-        const allSteps = phases.flatMap(p => p.steps);
-        updateControlsUI();
-        renderAttackChain(allSteps);
-        updateDashboard(allSteps);
-        renderChecklist(phases);
+      function buildFirstAidCardHtml() {
+        return `
+          <div class="paper-sheet">
+            <div class="paper-head">
+              <div>
+                <h1>Phishing First Aid &amp; Five Golden Rules</h1>
+                <p>Keep near your desk or share with family and team members. Use a clean, trusted device if an incident occurs.</p>
+              </div>
+              <div class="paper-meta">
+                <div>Quick Reference Card</div>
+                <div>Offline Printable</div>
+              </div>
+            </div>
+
+            <div class="paper-sec">
+              <h2>Five Everyday Anti-Phishing Rules</h2>
+              <div class="paper-box">
+                <div class="paper-checkline"><strong>1. Never sign in through an emailed link.</strong> Close the email and open your own browser bookmark directly.</div>
+                <div class="paper-checkline"><strong>2. Treat unexpected phone number prompts as an active attack.</strong> Tap "No" immediately—real-time proxies match numbers.</div>
+                <div class="paper-checkline"><strong>3. Export PDFs instead of granting OAuth access.</strong> Sponsors and partners do not need live dashboard connectors to see stats.</div>
+                <div class="paper-checkline"><strong>4. Never keep backup codes inside Gmail, Drive, Keep, or Photos.</strong> Store recovery copies on paper offline.</div>
+                <div class="paper-checkline"><strong>5. Keep one hardware key offline.</strong> If your phone is wiped or stolen, your backup FIDO2 key stays intact.</div>
+              </div>
+            </div>
+
+            <div class="paper-sec">
+              <h2>Emergency First 5 Minutes (If You Clicked or Approved Something Suspicious)</h2>
+              <div class="paper-box">
+                <div class="paper-checkline">[ ] <strong>Step 1:</strong> Type <code>myaccount.google.com/security</code> in a clean browser and change your Google password immediately.</div>
+                <div class="paper-checkline">[ ] <strong>Step 2:</strong> Open <code>myaccount.google.com/device-activity</code> and sign out every device you do not physically hold.</div>
+                <div class="paper-checkline">[ ] <strong>Step 3:</strong> Inspect <code>myaccount.google.com/recovery/email</code>, recovery phone, and Passkeys/Security Keys for unknown additions.</div>
+                <div class="paper-checkline">[ ] <strong>Step 4:</strong> Open <code>myaccount.google.com/connections</code> and revoke unknown apps.</div>
+                <div class="paper-checkline">[ ] <strong>Step 5:</strong> Open Gmail Settings → check <strong>Forwarding and POP/IMAP</strong> and <strong>Filters</strong> for hidden forward/trash rules.</div>
+                <div class="paper-checkline">[ ] <strong>Step 6:</strong> Audit linked banks, domain registrars, and YouTube Brand Account / Workspace roles.</div>
+              </div>
+            </div>
+
+            <div class="paper-sec">
+              <h2>My Verified Official Bookmarks &amp; Carrier Fraud Desk</h2>
+              <div class="paper-box">
+                <div class="paper-line"><span>Carrier Fraud / Port-Out Desk Phone:</span><span class="paper-blank"></span></div>
+                <div class="paper-line"><span>Primary Bank Fraud Phone:</span><span class="paper-blank"></span></div>
+                <div class="paper-line"><span>IT / Family Trusted Contact:</span><span class="paper-blank"></span></div>
+              </div>
+            </div>
+
+            <div class="paper-foot">
+              Printed locally from Account Hardening Playbook (independent open-source guide, not affiliated with Google LLC).
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPrintModal() {
+        document.querySelectorAll('#print-tab-bar .filter-tab').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.printSheet === activePrintSheet));
+        });
+        const html = activePrintSheet === 'firstaid' ? buildFirstAidCardHtml() : buildRecoverySheetHtml();
+        document.getElementById('print-preview-container').innerHTML = html;
+        document.getElementById('print-sheet').innerHTML = html;
+      }
+
+      // =====================================================================
+      // 6-MONTH .ICS CALENDAR REMINDER GENERATOR (100% LOCAL BLOB)
+      // =====================================================================
+      function downloadIcsReminder() {
+        const dt = new Date();
+        dt.setMonth(dt.getMonth() + 6);
+        const pad = n => String(n).padStart(2, '0');
+        const ymd = `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}`;
+        const nowStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+        const uid = `account-hardening-audit-${ymd}@local.playbook`;
+        const desc = [
+          '5-Minute Account Hardening Semi-Annual Audit:',
+          '1. Test your offline backup FIDO2 hardware key in a private browser window.',
+          '2. Sign out stale sessions at myaccount.google.com/device-activity.',
+          '3. Revoke unused OAuth apps at myaccount.google.com/connections.',
+          '4. Check Gmail Forwarding and Filters for anything unexpected.',
+          '5. Confirm carrier SIM-swap lock and port-out lock are still active.'
+        ].join('\\n');
+
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Account Hardening Playbook//EN',
+          'CALSCALE:GREGORIAN',
+          'BEGIN:VEVENT',
+          `UID:${uid}`,
+          `DTSTAMP:${nowStamp}`,
+          `DTSTART:${ymd}T100000`,
+          `DTEND:${ymd}T102000`,
+          'RRULE:FREQ=MONTHLY;INTERVAL=6',
+          'SUMMARY:6-Month Account Hardening Audit (Keys, Devices, OAuth, Carrier Locks)',
+          `DESCRIPTION:${desc}`,
+          'END:VEVENT',
+          'END:VCALENDAR',
+          ''
+        ].join('\r\n');
+
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'account-hardening-6month-audit.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        setStatus('Downloaded 6-month repeating calendar reminder (.ics).', false);
       }
 
       function setStatus(msg, isError) {
@@ -2644,31 +4065,80 @@
         el.className = 'inline-status ' + (isError ? 'err' : 'ok');
       }
 
-      // Modal open/close helper
-      function openModal(id) {
-        document.getElementById(id).hidden = false;
-      }
-      function closeAllModals() {
-        ['reset-modal', 'triage-modal', 'print-modal'].forEach(id => {
-          document.getElementById(id).hidden = true;
-        });
+      function switchView(view) {
+        if (!VALID_VIEWS.has(view)) return;
+        state.view = view;
+        saveState();
+        if (history && history.replaceState) {
+          history.replaceState(null, '', '#' + view);
+        }
+        renderAll();
       }
 
-      // Event: Jump from Attack Chain node to its Phase
+      function jumpToStep(stepId) {
+        state.view = 'checklist';
+        state.filter = 'all';
+        state.expanded[stepId] = true;
+        saveState();
+        if (history && history.replaceState) {
+          history.replaceState(null, '', '#checklist');
+        }
+        renderAll();
+        const el = document.getElementById(`step-card-${stepId}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function openPrintModal(sheetType) {
+        activePrintSheet = sheetType === 'firstaid' ? 'firstaid' : 'recovery';
+        renderPrintModal();
+        document.getElementById('print-modal').hidden = false;
+      }
+
+      function closeAllModals() {
+        document.getElementById('reset-modal').hidden = true;
+        document.getElementById('print-modal').hidden = true;
+      }
+
+      function renderAll() {
+        applyTheme();
+        const phases = getPhases();
+        const allSteps = phases.flatMap(p => p.steps);
+        updateControlsUI();
+        renderAttackChain(allSteps);
+        updateDashboard(allSteps);
+        updateNavAndViews(allSteps);
+        renderChecklist(phases);
+        renderAuditor();
+        renderSimulator();
+        renderTriage();
+      }
+
+      // =====================================================================
+      // EVENT LISTENERS
+      // =====================================================================
+      document.getElementById('view-nav').addEventListener('click', (e) => {
+        const btn = e.target.closest('.view-tab');
+        if (!btn) return;
+        switchView(btn.dataset.view);
+      });
+
+      document.getElementById('btn-jump-triage').addEventListener('click', () => {
+        switchView('triage');
+        document.getElementById('view-triage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
       document.getElementById('chain-grid').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-jump-phase]');
         if (!btn) return;
         const phaseId = btn.dataset.jumpPhase;
-        if (state.filter !== 'all') {
-          state.filter = 'all';
-          saveState();
-          renderAll();
-        }
+        state.view = 'checklist';
+        state.filter = 'all';
+        saveState();
+        renderAll();
         const target = document.getElementById(`phase-${phaseId}`);
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
-      // Event: Checklist checkboxes & expand toggles
       document.getElementById('checklist-container').addEventListener('click', (e) => {
         const toggleBtn = e.target.closest('[data-toggle-step]');
         if (toggleBtn) {
@@ -2684,10 +4154,31 @@
           state.expanded[id] = !state.expanded[id];
           saveState();
           renderAll();
+          return;
+        }
+        const keyChip = e.target.closest('[data-key-dev]');
+        if (keyChip) {
+          const k = keyChip.dataset.keyDev;
+          state.keyDevices[k] = !state.keyDevices[k];
+          saveState();
+          renderAll();
+          return;
+        }
+        const copyScriptBtn = e.target.closest('[data-copy-carrier-script]');
+        if (copyScriptBtn) {
+          const statusEl = document.getElementById('carrier-copy-status');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(CARRIER_SUPPORT_SCRIPT).then(() => {
+              if (statusEl) statusEl.textContent = 'Copied to clipboard.';
+            }).catch(() => {
+              if (statusEl) statusEl.textContent = 'Select and copy the script box above.';
+            });
+          } else if (statusEl) {
+            statusEl.textContent = 'Select and copy the script box above.';
+          }
         }
       });
 
-      // Event: Local notes input (no full re-render so focus/cursor never jumps)
       document.getElementById('checklist-container').addEventListener('input', (e) => {
         const input = e.target.closest('[data-note-step]');
         if (!input) return;
@@ -2696,7 +4187,15 @@
         saveState();
       });
 
-      // Event: Mode selector
+      document.getElementById('account-type-selector').addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.accountType = btn.dataset.account;
+        if (state.accountType === 'workspace') state.expanded[16] = true;
+        saveState();
+        renderAll();
+      });
+
       document.getElementById('mode-selector').addEventListener('click', (e) => {
         const btn = e.target.closest('.mode-option');
         if (!btn) return;
@@ -2707,7 +4206,6 @@
         renderAll();
       });
 
-      // Event: Carrier selector
       document.getElementById('carrier-pills').addEventListener('click', (e) => {
         const btn = e.target.closest('.carrier-pill');
         if (!btn) return;
@@ -2717,7 +4215,6 @@
         renderAll();
       });
 
-      // Event: Android switch
       document.getElementById('android-toggle').addEventListener('click', () => {
         state.androidUser = !state.androidUser;
         state.expanded[7] = true;
@@ -2725,14 +4222,12 @@
         renderAll();
       });
 
-      // Event: Theme switch
       document.getElementById('btn-theme').addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         saveState();
         applyTheme();
       });
 
-      // Event: Filter tabs
       document.getElementById('filter-bar').addEventListener('click', (e) => {
         const btn = e.target.closest('.filter-tab');
         if (!btn) return;
@@ -2747,30 +4242,107 @@
         renderAll();
       });
 
-      // Event: Expand / Collapse all
       document.getElementById('btn-expand-all').addEventListener('click', () => {
-        for (let i = 1; i <= TOTAL_STEPS; i++) state.expanded[i] = true;
-        saveState();
-        renderAll();
-      });
-      document.getElementById('btn-collapse-all').addEventListener('click', () => {
-        for (let i = 1; i <= TOTAL_STEPS; i++) state.expanded[i] = false;
+        for (let i = 1; i <= MAX_STEP_ID; i++) state.expanded[i] = true;
         saveState();
         renderAll();
       });
 
-      // Event: Export / Import JSON progress
+      document.getElementById('btn-collapse-all').addEventListener('click', () => {
+        for (let i = 1; i <= MAX_STEP_ID; i++) state.expanded[i] = false;
+        saveState();
+        renderAll();
+      });
+
+      // Auditor Events
+      document.getElementById('auditor-questions').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-audit-key]');
+        if (!btn) return;
+        state.auditor[btn.dataset.auditKey] = btn.dataset.auditVal;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('auditor-results').addEventListener('click', (e) => {
+        const jump = e.target.closest('[data-jump-step]');
+        if (jump) jumpToStep(Number(jump.dataset.jumpStep));
+      });
+
+      // Simulator Events
+      document.getElementById('sim-list').addEventListener('click', (e) => {
+        const choice = e.target.closest('[data-sim-id]');
+        if (choice) {
+          state.simAnswers[Number(choice.dataset.simId)] = Number(choice.dataset.simChoice);
+          saveState();
+          renderAll();
+          return;
+        }
+        const jump = e.target.closest('[data-jump-step]');
+        if (jump) jumpToStep(Number(jump.dataset.jumpStep));
+      });
+
+      document.getElementById('btn-sim-reset').addEventListener('click', () => {
+        state.simAnswers = {};
+        saveState();
+        renderAll();
+      });
+
+      // Triage Events
+      document.getElementById('triage-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-triage]');
+        if (!btn) return;
+        const id = Number(btn.dataset.toggleTriage);
+        state.triageDone[id] = !state.triageDone[id];
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btn-triage-reset').addEventListener('click', () => {
+        state.triageDone = {};
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btn-print-firstaid').addEventListener('click', () => openPrintModal('firstaid'));
+
+      // Maintenance & Export/Import
+      document.getElementById('btn-download-ics').addEventListener('click', downloadIcsReminder);
+
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
+        const phases = getPhases();
+        const allSteps = phases.flatMap(p => p.steps);
+        const done = allSteps.filter(s => !!state.completed[s.id]).length;
+        const blocked = CHAIN_META.filter(link => {
+          const st = allSteps.filter(s => s.pillar === link.phaseId);
+          return st.every(s => !!state.completed[s.id]);
+        }).length;
+        const simPassed = SIM_SCENARIOS.filter(s => state.simAnswers[s.id] === s.correctIndex).length;
+        const text = `Account Hardening Playbook: ${done}/${allSteps.length} steps complete, ${blocked}/4 attack links blocked, ${simPassed}/${SIM_SCENARIOS.length} phishing drills passed — https://eric-rolph.github.io/account-hardening-playbook/`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            setStatus('Readiness summary copied (zero secrets included).', false);
+          }).catch(() => {
+            setStatus('Clipboard blocked by browser permissions.', true);
+          });
+        } else {
+          setStatus('Clipboard API unavailable in this browser.', true);
+        }
+      });
+
       document.getElementById('btn-export').addEventListener('click', () => {
         const payload = {
           playbook: 'account-hardening-playbook',
-          version: 2,
+          version: 3,
           exportedAt: new Date().toISOString(),
           state: {
             completed: state.completed,
             notes: state.notes,
             carrier: state.carrier,
             androidUser: state.androidUser,
-            mode: state.mode
+            mode: state.mode,
+            accountType: state.accountType,
+            auditor: state.auditor,
+            simAnswers: state.simAnswers
           }
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2799,8 +4371,10 @@
             const parsed = JSON.parse(String(reader.result || ''));
             const incoming = parsed && parsed.state ? parsed.state : parsed;
             const prevTheme = state.theme;
+            const prevView = state.view;
             state = sanitizeState(incoming);
             state.theme = prevTheme;
+            state.view = prevView;
             saveState();
             renderAll();
             setStatus('Progress imported.', false);
@@ -2811,8 +4385,10 @@
         reader.readAsText(file);
       });
 
-      // Event: Modals
-      document.getElementById('btn-reset-trigger').addEventListener('click', () => openModal('reset-modal'));
+      // Modals
+      document.getElementById('btn-reset-trigger').addEventListener('click', () => {
+        document.getElementById('reset-modal').hidden = false;
+      });
       document.getElementById('btn-reset-cancel').addEventListener('click', closeAllModals);
       document.getElementById('btn-reset-close').addEventListener('click', closeAllModals);
       document.getElementById('btn-reset-confirm').addEventListener('click', () => {
@@ -2824,21 +4400,18 @@
         setStatus('Checklist progress reset.', false);
       });
 
-      document.getElementById('btn-triage').addEventListener('click', () => openModal('triage-modal'));
-      document.getElementById('btn-triage-close').addEventListener('click', closeAllModals);
-      document.getElementById('btn-triage-done').addEventListener('click', closeAllModals);
-
-      document.getElementById('btn-print-preview').addEventListener('click', () => {
-        const html = buildRecoverySheetHtml();
-        document.getElementById('print-preview-container').innerHTML = html;
-        document.getElementById('print-sheet').innerHTML = html;
-        openModal('print-modal');
-      });
+      document.getElementById('btn-print-preview').addEventListener('click', () => openPrintModal('recovery'));
       document.getElementById('btn-print-close').addEventListener('click', closeAllModals);
       document.getElementById('btn-trigger-print').addEventListener('click', () => window.print());
 
-      // Close modal on backdrop click or Escape
-      ['reset-modal', 'triage-modal', 'print-modal'].forEach(id => {
+      document.getElementById('print-tab-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-print-sheet]');
+        if (!btn) return;
+        activePrintSheet = btn.dataset.printSheet;
+        renderPrintModal();
+      });
+
+      ['reset-modal', 'print-modal'].forEach(id => {
         document.getElementById(id).addEventListener('click', (e) => {
           if (e.target.id === id) closeAllModals();
         });
@@ -2846,6 +4419,14 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeAllModals();
+      });
+
+      window.addEventListener('hashchange', () => {
+        const hashView = (location.hash || '').replace('#', '').trim();
+        if (VALID_VIEWS.has(hashView) && hashView !== state.view) {
+          state.view = hashView;
+          renderAll();
+        }
       });
 
       renderAll();
